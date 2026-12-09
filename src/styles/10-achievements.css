@@ -1,0 +1,311 @@
+/* honours: cabinet, cards, timeline */
+
+/* --- trophy cabinet hero --- */
+
+.cabinet {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px 30px;
+  padding: 24px 28px;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background:
+    radial-gradient(80% 200% at 0% 50%, rgb(var(--accent-rgb) / 0.3), transparent 70%),
+    rgb(var(--plate-rgb) / 0.5);
+  box-shadow:
+    inset 0 1px 0 rgb(var(--ink-rgb) / 0.09),
+    inset 0 0 0 1px var(--line);
+  backdrop-filter: blur(16px);
+}
+
+.cabinet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 38%, rgb(var(--ink-rgb) / 0.07) 50%, transparent 62%);
+  transform: translateX(-100%);
+  animation: hero-sweep 9s ease-in-out infinite;
+}
+
+.cabinet__crest {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.cabinet__crest img {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 22px rgb(var(--accent-rgb) / 0.6));
+  animation: brand-breathe 6s ease-in-out infinite;
+}
+
+/* The trophy count rides the crest like a notification badge. */
+.cabinet__count {
+  position: absolute;
+  right: -8px;
+  bottom: -4px;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: var(--r-pill);
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--grad-primary);
+  box-shadow: 0 0 0 2px var(--bg-raise), 0 6px 18px -6px var(--accent-glow);
+}
+
+.cabinet__lede {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.cabinet__lede h2 {
+  margin: 4px 0 6px;
+  font-size: clamp(22px, 2.6vw, 30px);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.cabinet__lede p {
+  margin: 0;
+  max-width: 48ch;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.cabinet__stats {
+  margin: 0;
+  flex: 1 1 320px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 14px 18px;
+}
+
+.cabinet__stats dt {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.cabinet__stats dd {
+  margin: 4px 0 0;
+  font-size: 22px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* --- one card per competition --- */
+
+.comp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.comp-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px 22px 18px;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: linear-gradient(170deg, rgb(var(--ink-rgb) / 0.07), rgb(var(--ink-rgb) / 0.025));
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease;
+}
+
+.comp-card:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    inset 0 0 0 1px var(--line-bright),
+    0 22px 44px -22px rgb(var(--shadow-rgb) / 0.9);
+}
+
+/* Tier colour lives on the card so the badge, rule and glow all inherit it. */
+.comp-card--cup {
+  color: var(--gold);
+}
+
+.comp-card--league {
+  color: var(--accent-bright);
+}
+
+.comp-card__glow {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: currentColor;
+  opacity: 0.75;
+}
+
+.comp-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.comp-card__badge {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-pill);
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+}
+
+.comp-card__times {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 26px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+.comp-card__times small {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.comp-card__name {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.comp-card__kind {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: currentColor;
+}
+
+.comp-card__years {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.comp-card__years li {
+  padding: 4px 11px;
+  border-radius: var(--r-pill);
+  font-size: 11.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  background: rgb(var(--plate-rgb) / 0.5);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 34%, transparent);
+}
+
+/* --- year-by-year timeline --- */
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 4px;
+  display: flex;
+  flex-direction: column;
+}
+
+.timeline__item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 34px 62px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px 14px 0;
+  animation: card-in 0.44s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--i) * 70ms);
+}
+
+/* The rail is drawn by the items, so it stops cleanly at the last trophy. */
+.timeline__item::before {
+  content: '';
+  position: absolute;
+  left: 16px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgb(var(--lav-rgb) / 0.26);
+}
+
+.timeline__item:first-child::before {
+  top: 50%;
+}
+
+.timeline__item:last-child::before {
+  bottom: 50%;
+}
+
+.timeline__item--cup {
+  color: var(--gold);
+}
+
+.timeline__item--league {
+  color: var(--accent-bright);
+}
+
+.timeline__node {
+  position: relative;
+  z-index: 1;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-pill);
+  display: grid;
+  place-items: center;
+  background: var(--bg-raise);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, currentColor 52%, transparent),
+    0 0 20px -6px currentColor;
+}
+
+.timeline__year {
+  font-size: 19px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.timeline__body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.timeline__body strong {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.timeline__body small {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}

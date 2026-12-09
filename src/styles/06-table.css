@@ -1,0 +1,220 @@
+/* league table */
+
+.table-panel {
+  padding: 0 6px;
+}
+
+.table-panel__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 14px 10px;
+}
+
+.table-panel__head h2 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.table-panel__head span {
+  font-size: 11.5px;
+  color: var(--faint);
+}
+
+.team-cell__logo {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.form-dot--none {
+  background: rgb(var(--ink-rgb) / 0.05);
+  color: var(--faint);
+}
+
+.legend__key {
+  margin-left: auto;
+  color: rgb(var(--ink-rgb) / 0.26);
+}
+
+.source-note {
+  margin: 0 0 6px;
+  font-size: 11px;
+  color: var(--faint);
+}
+
+.source-note a {
+  color: var(--accent-bright);
+}
+
+.source-note code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 10.5px;
+  background: var(--panel);
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.league {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.league th {
+  padding: 13px 10px;
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--faint);
+  text-align: center;
+}
+
+.league td {
+  padding: 11px 10px;
+  text-align: center;
+  color: var(--muted);
+  border-top: 1px solid rgb(var(--ink-rgb) / 0.05);
+}
+
+.league .col-pos {
+  width: 52px;
+}
+
+.league .col-team {
+  text-align: left;
+  min-width: 190px;
+}
+
+.league .col-pts {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.league .col-form {
+  text-align: right;
+  min-width: 150px;
+}
+
+.league tbody tr:hover td {
+  background: rgb(var(--ink-rgb) / 0.035);
+}
+
+/* Tint the row, not each cell — a per-cell gradient restarts at every <td>. */
+.league tbody tr.is-highlight td {
+  background: rgb(var(--accent-rgb) / 0.18);
+  color: var(--text);
+}
+
+.league tbody tr.is-highlight td:first-child {
+  box-shadow: inset 3px 0 0 var(--accent-bright);
+}
+
+.pos {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.pos--championship {
+  background: rgb(var(--good-rgb) / 0.16);
+  color: var(--good);
+}
+
+.pos--relegation {
+  background: rgb(var(--bad-rgb) / 0.16);
+  color: var(--bad);
+}
+
+.team-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.team-cell__name {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.team-cell__abbr {
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--faint);
+}
+
+.num-signed {
+  font-variant-numeric: tabular-nums;
+}
+
+.form-run {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.form-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.form-dot--w {
+  background: rgb(var(--good-rgb) / 0.18);
+  color: var(--good);
+}
+
+.form-dot--d {
+  background: rgb(var(--mid-rgb) / 0.18);
+  color: var(--mid);
+}
+
+.form-dot--l {
+  background: rgb(var(--bad-rgb) / 0.18);
+  color: var(--bad);
+}
+
+.legend {
+  display: flex;
+  gap: 20px;
+  padding: 13px 14px;
+  font-size: 11px;
+  color: var(--faint);
+  border-top: 1px solid rgb(var(--ink-rgb) / 0.05);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.legend__swatch {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+
+.legend__swatch--championship {
+  background: var(--good);
+}
+
+.legend__swatch--relegation {
+  background: var(--bad);
+}

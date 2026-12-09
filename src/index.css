@@ -1,0 +1,150 @@
+/*
+ * Theme tokens. Every colour in App.css resolves through one of these, so the
+ * light theme is a token swap and nothing else.
+ *
+ * The *-rgb tokens are bare triplets consumed as `rgb(var(--x) / 0.4)`:
+ *   --ink-rgb    text/hairlines/raised fills — light on dark, dark on light
+ *   --plate-rgb  the glass plate behind pills and cards — the inverse of ink
+ */
+
+:root {
+  /* surface */
+  --bg: #0b0a10;
+  --bg-raise: #141019;
+  --ink-rgb: 255 255 255;
+  --plate-rgb: 10 8 14;
+  --shadow-rgb: 0 0 0;
+  /* scrims darken in BOTH themes — they sit over photos, not over the page */
+  --scrim-rgb: 4 3 8;
+
+  --panel: rgb(var(--ink-rgb) / 0.045);
+  --panel-strong: rgb(var(--ink-rgb) / 0.075);
+  --line: rgb(var(--ink-rgb) / 0.09);
+  --line-bright: rgb(var(--lav-rgb) / 0.42);
+
+  /* ink */
+  --text: #f5f2f8;
+  --muted: rgb(var(--ink-rgb) / 0.62);
+  /* 0.34 fell to 3.1:1 on the near-black base; 0.46 clears AA */
+  --faint: rgb(var(--ink-rgb) / 0.46);
+
+  /* accent — sampled from the brand ramp: #000000 → #3533cc, left to right */
+  --accent: #3533cc;
+  --accent-rgb: 53 51 204;
+  --accent-deep-rgb: 13 13 51;
+  /* lifted off the ramp for text and icons, which #3533cc is too dark to carry */
+  --accent-bright: #6462ec;
+  --accent-bright-rgb: 100 98 236;
+  --lav-rgb: 150 148 255;
+  --accent-mid: #1a1966;
+  --accent-deep: #0d0d33;
+  --accent-glow: rgb(var(--accent-rgb) / 0.55);
+  --grad-primary: linear-gradient(100deg, #0d0d33, #3533cc);
+
+  --good: #4ade80;
+  --good-rgb: 74 222 128;
+  --mid: #fbbf24;
+  --mid-rgb: 251 191 36;
+  --bad: #f87171;
+  --bad-rgb: 248 113 113;
+  --gold: #f5c451;
+  --gold-rgb: 245 196 81;
+
+  /* ambient bloom strength behind the whole app */
+  --bloom-a: 0.34;
+  --bloom-b: 0.2;
+
+  /* shape */
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-pill: 999px;
+
+  --nav-h: 74px;
+
+  color-scheme: dark;
+  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+/*
+ * Light theme. Ink and plate swap roles, so every `rgb(var(--ink-rgb) / a)`
+ * hairline and every glass plate flips without touching App.css.
+ *
+ * The status and accent hues are NOT the dark ones: #4ade80 and #6462ec sit at
+ * ~1.8:1 on white. These are the same hues pushed down to readable lightness.
+ */
+[data-theme='light'] {
+  --bg: #f4f3f8;
+  --bg-raise: #ffffff;
+  --ink-rgb: 23 19 38;
+  --plate-rgb: 255 255 255;
+  --shadow-rgb: 36 30 72;
+  --scrim-rgb: 24 20 44;
+
+  --panel: rgb(var(--ink-rgb) / 0.035);
+  --panel-strong: rgb(var(--ink-rgb) / 0.07);
+  --line: rgb(var(--ink-rgb) / 0.12);
+  --line-bright: rgb(var(--accent-rgb) / 0.32);
+
+  --text: #15122a;
+  /* AA on #f4f3f8 needs 4.5:1 for this type size — 0.48 lands at 3.2:1 */
+  --muted: rgb(var(--ink-rgb) / 0.74);
+  --faint: rgb(var(--ink-rgb) / 0.6);
+
+  --accent-bright: #3331b4;
+  --accent-bright-rgb: 51 49 180;
+  --lav-rgb: 83 81 200;
+  --accent-glow: rgb(var(--accent-rgb) / 0.3);
+
+  --good: #15803d;
+  --good-rgb: 21 128 61;
+  --mid: #a16207;
+  --mid-rgb: 161 98 7;
+  --bad: #be123c;
+  --bad-rgb: 190 18 60;
+  --gold: #8a6508;
+  --gold-rgb: 138 101 8;
+
+  --bloom-a: 0.14;
+  --bloom-b: 0.1;
+
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+/* The ambient bloom behind everything */
+#root::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 55% at 22% 8%, rgb(var(--accent-rgb) / var(--bloom-a)), transparent 70%),
+    radial-gradient(55% 50% at 88% 92%, rgb(var(--accent-rgb) / var(--bloom-b)), transparent 70%);
+  z-index: 0;
+}

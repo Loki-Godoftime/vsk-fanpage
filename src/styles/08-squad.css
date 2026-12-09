@@ -1,0 +1,384 @@
+/* squad grid, club hero, ambient backdrop */
+
+/* --- club facts + squad --- */
+
+/* --- ambient animated backdrop (squad grid + player stage) --- */
+
+.aura {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.aura__bloom {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.55;
+}
+
+.aura__bloom--a {
+  width: 46vw;
+  height: 46vw;
+  top: -16vw;
+  left: -10vw;
+  background: radial-gradient(circle, rgb(var(--accent-rgb) / 0.62), transparent 68%);
+  animation: aura-drift-a 22s ease-in-out infinite;
+}
+
+.aura__bloom--b {
+  width: 38vw;
+  height: 38vw;
+  right: -12vw;
+  bottom: -14vw;
+  background: radial-gradient(circle, rgb(var(--accent-bright-rgb) / 0.4), transparent 68%);
+  animation: aura-drift-b 28s ease-in-out infinite;
+}
+
+/* The goal-net lattice from the reference, drifting a single cell per cycle. */
+.aura__net {
+  position: absolute;
+  inset: -40px;
+  opacity: 0.12;
+  background-image:
+    repeating-linear-gradient(90deg, rgb(var(--ink-rgb) / 0.5) 0 1px, transparent 1px 34px),
+    repeating-linear-gradient(0deg, rgb(var(--ink-rgb) / 0.5) 0 1px, transparent 1px 34px);
+  mask-image: radial-gradient(80% 70% at 50% 30%, #000, transparent 78%);
+  animation: aura-net 26s linear infinite;
+}
+
+.aura__motes {
+  position: absolute;
+  inset: 0;
+}
+
+.aura__motes i {
+  position: absolute;
+  bottom: -8px;
+  left: calc(var(--i) * 7.1% + 2%);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgb(var(--lav-rgb) / 0.85);
+  box-shadow: 0 0 10px 2px rgb(var(--accent-bright-rgb) / 0.5);
+  opacity: 0;
+  animation: aura-rise 17s linear infinite;
+  animation-delay: calc(var(--i) * -1.4s);
+}
+
+@keyframes aura-drift-a {
+  50% {
+    transform: translate3d(6vw, 4vw, 0) scale(1.12);
+  }
+}
+
+@keyframes aura-drift-b {
+  50% {
+    transform: translate3d(-5vw, -3vw, 0) scale(1.08);
+  }
+}
+
+@keyframes aura-net {
+  to {
+    transform: translate3d(34px, 34px, 0);
+  }
+}
+
+@keyframes aura-rise {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateY(-96vh) translateX(22px);
+    opacity: 0;
+  }
+}
+
+/* Everything in an aura-backed view floats above it. */
+.has-aura {
+  position: relative;
+}
+
+/* Lift content above the aura — but never restack the fixed overlay, whose
+   `position: fixed` this selector would otherwise out-specify. */
+.has-aura > *:not(.aura):not(.pstage) {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+}
+
+/* --- club hero --- */
+
+.club-hero {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 28px;
+  padding: 22px 26px;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background:
+    radial-gradient(80% 200% at 0% 50%, rgb(var(--accent-rgb) / 0.3), transparent 70%),
+    rgb(var(--plate-rgb) / 0.5);
+  box-shadow:
+    inset 0 1px 0 rgb(var(--ink-rgb) / 0.09),
+    inset 0 0 0 1px var(--line);
+  backdrop-filter: blur(16px);
+}
+
+/* Slow light sweep across the plate. */
+.club-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 38%, rgb(var(--ink-rgb) / 0.07) 50%, transparent 62%);
+  transform: translateX(-100%);
+  animation: hero-sweep 9s ease-in-out infinite;
+}
+
+@keyframes hero-sweep {
+  0%,
+  65% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.club-hero__id {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.club-hero__crest {
+  width: 76px;
+  height: 76px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 22px rgb(var(--accent-rgb) / 0.6));
+  animation: brand-breathe 6s ease-in-out infinite;
+}
+
+.club-hero__id h2 {
+  margin: 4px 0 2px;
+  font-size: clamp(22px, 2.6vw, 30px);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.club-hero__nick {
+  font-size: 12.5px;
+  color: var(--accent-bright);
+}
+
+.club-hero__facts {
+  margin: 0;
+  flex: 1 1 420px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 14px 18px;
+}
+
+.club-hero__facts dt {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.club-hero__facts dd {
+  margin: 4px 0 0;
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.club-hero__link {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: var(--accent-bright);
+}
+
+/* --- squad grid --- */
+
+.squad-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.squad-bar__count {
+  font-size: 12px;
+  color: var(--faint);
+}
+
+.squad-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(188px, 1fr));
+  gap: 14px;
+}
+
+.pcard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 14px 14px;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  text-align: center;
+  color: var(--text);
+  background: linear-gradient(170deg, rgb(var(--ink-rgb) / 0.07), rgb(var(--ink-rgb) / 0.025));
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease;
+  animation: card-in 0.44s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--i) * 26ms);
+}
+
+.pcard:hover,
+.pcard:focus-visible {
+  transform: translateY(-6px);
+  box-shadow:
+    inset 0 0 0 1px var(--line-bright),
+    0 22px 44px -22px rgb(var(--shadow-rgb) / 0.9),
+    0 0 42px -16px var(--accent-glow);
+  outline: none;
+}
+
+/* Diagonal highlight that slides across on hover. */
+.pcard__shine {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 40%, rgb(var(--ink-rgb) / 0.14) 50%, transparent 60%);
+  transform: translateX(-120%);
+  transition: transform 0.6s ease;
+}
+
+.pcard:hover .pcard__shine {
+  transform: translateX(120%);
+}
+
+.pcard__num {
+  position: absolute;
+  top: 2px;
+  right: 10px;
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--ink-rgb) / 0.07);
+  transition: color 0.22s ease;
+}
+
+.pcard:hover .pcard__num {
+  color: rgb(var(--lav-rgb) / 0.22);
+}
+
+.pcard__photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: var(--grad-primary);
+  padding: 2px;
+  box-shadow: 0 0 0 1px var(--line), 0 10px 26px -12px var(--accent-glow);
+}
+
+.pcard__photo img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top center;
+  background: var(--bg-raise);
+  transition: transform 0.26s ease;
+}
+
+.pcard:hover .pcard__photo img {
+  transform: scale(1.06);
+}
+
+.pcard__body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  width: 100%;
+}
+
+.pcard__body strong {
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pcard__body small {
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-bright);
+}
+
+.pcard__stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.pcard__stats span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 4px;
+  border-radius: var(--r-sm);
+  background: rgb(var(--plate-rgb) / 0.45);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+}
+
+.pcard__stats b {
+  font-size: 16px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+}
+
+.match-row__side img,
+.form-pill img,
+.display-name__crest img {
+  object-fit: contain;
+}

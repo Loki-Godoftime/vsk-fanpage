@@ -1,0 +1,260 @@
+/* full-bleed player detail overlay */
+
+/*
+ * The detail view reuses the reference "featured" layout wholesale — hero
+ * cutout, stacked display name, stat cluster, tilted form panel — rendered as
+ * a full-bleed overlay above the squad grid rather than a side sheet.
+ */
+
+.pstage {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.pstage__scrim {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  background: rgb(var(--scrim-rgb) / 0.72);
+  backdrop-filter: blur(4px);
+  animation: pstage-fade 0.22s ease;
+}
+
+.pstage__panel {
+  position: relative;
+  width: min(1180px, 100%);
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 22px 30px 34px;
+  background: var(--bg);
+  border-left: 1px solid var(--line-bright);
+  box-shadow: -40px 0 90px -30px rgb(var(--shadow-rgb) / 0.9);
+  animation: pstage-in 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pstage__panel > *:not(.aura) {
+  position: relative;
+  z-index: 1;
+}
+
+/* The stage block keeps its reference proportions but may grow with content. */
+.pstage .stage {
+  flex: 0 0 auto;
+  min-height: min(520px, 62vh);
+}
+
+.pstage .stage__main {
+  gap: 26px;
+}
+
+.pstage .identity,
+.pstage .stat-cluster {
+  animation: stage-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.pstage .identity {
+  animation-delay: 0.06s;
+}
+
+.pstage .stat-cluster {
+  animation-delay: 0.14s;
+}
+
+.pstage .form-panel {
+  animation: stage-rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.2s backwards;
+}
+
+/*
+ * The CPL portraits are square headshots on an opaque backdrop, not alpha
+ * cutouts — a soft radial mask is what makes them sit in the scene instead of
+ * reading as a pasted-on rectangle.
+ */
+.hero-figure__photo {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  height: 98%;
+  aspect-ratio: 0.72;
+  object-fit: cover;
+  object-position: top center;
+  /* the stock backdrop is light grey, so damp it before it blooms */
+  filter: brightness(0.88) saturate(1.06);
+  mask-image:
+    radial-gradient(54% 60% at 50% 40%, #000 40%, transparent 74%),
+    linear-gradient(to top, transparent, #000 18%);
+  mask-composite: intersect;
+  animation: hero-enter 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.pstage .hero-figure {
+  width: 46%;
+  opacity: 0.9;
+}
+
+.card-row {
+  display: flex;
+  gap: 8px;
+}
+
+.card-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: var(--r-pill);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  background: rgb(var(--plate-rgb) / 0.5);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.card-chip::before {
+  content: '';
+  width: 8px;
+  height: 11px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.card-chip--yellow::before {
+  background: var(--mid);
+}
+
+.card-chip--red::before {
+  background: var(--bad);
+}
+
+.form-panel__note {
+  margin: 2px 6px 0;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--faint);
+}
+
+@keyframes pstage-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pstage-in {
+  from {
+    transform: translateX(34px);
+    opacity: 0;
+  }
+}
+
+@keyframes stage-rise {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+
+@keyframes hero-enter {
+  from {
+    transform: translateX(26px) scale(1.04);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 1080px) {
+  .pstage__panel {
+    padding: 18px 20px 28px;
+  }
+
+  .pstage .stage {
+    min-height: 0;
+  }
+
+  .pstage .hero-figure {
+    position: relative;
+    width: 100%;
+    height: 240px;
+    opacity: 1;
+    order: -1;
+  }
+
+  .hero-figure__photo {
+    right: 50%;
+    translate: 50% 0;
+  }
+}
+
+@media (max-width: 680px) {
+  .pstage__panel {
+    padding: 16px 14px 24px;
+  }
+
+  .squad-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+
+  /* the position filter is wider than a phone — let it scroll rather than clip */
+  .segmented {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+/* Motion is decoration here — none of it carries meaning. */
+@media (prefers-reduced-motion: reduce) {
+  .aura__bloom,
+  .aura__net,
+  .aura__motes i,
+  .club-hero::after,
+  .club-hero__crest,
+  .pcard,
+  .pstage__scrim,
+  .pstage__panel,
+  .pstage .identity,
+  .pstage .stat-cluster,
+  .pstage .form-panel,
+  .hero-figure__photo {
+    animation: none;
+  }
+
+  .pcard,
+  .pcard__shine,
+  .pcard__photo img,
+  .pcard__num {
+    transition: none;
+  }
+}
+
+/* --- captain markers (Wikipedia roster) --- */
+
+.pcard__armband {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: var(--r-pill);
+  display: grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  background: rgb(var(--plate-rgb) / 0.6);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.pcard__armband.is-captain {
+  color: var(--gold);
+  box-shadow: inset 0 0 0 1px rgb(var(--gold-rgb) / 0.45);
+}
+
+.chip--armband {
+  color: var(--gold);
+  box-shadow: inset 0 0 0 1px rgb(var(--gold-rgb) / 0.45);
+}

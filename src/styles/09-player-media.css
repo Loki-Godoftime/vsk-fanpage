@@ -1,0 +1,339 @@
+/* player photo treatment + recent-form panel */
+
+.stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 304px;
+  gap: 22px;
+}
+
+.stage__main {
+  position: relative;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px 0 6px;
+}
+
+/* --- hero cutout placeholder; swap .hero-figure__silhouette for a PNG --- */
+
+.hero-figure {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 54%;
+  height: 94%;
+  pointer-events: none;
+}
+
+.hero-figure__net {
+  position: absolute;
+  inset: 8% 10% 30% 0;
+  opacity: 0.16;
+  background-image:
+    repeating-linear-gradient(90deg, rgb(var(--ink-rgb) / 0.5) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(0deg, rgb(var(--ink-rgb) / 0.5) 0 1px, transparent 1px 22px);
+  mask-image: radial-gradient(70% 70% at 50% 40%, #000, transparent 75%);
+}
+
+.hero-figure__silhouette {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  translate: -50% 0;
+  width: 62%;
+  height: 88%;
+  border-radius: 46% 46% 12% 12% / 34% 34% 8% 8%;
+  background: linear-gradient(185deg, rgb(var(--accent-rgb) / 0.4), rgb(var(--accent-deep-rgb) / 0.2) 55%, transparent);
+  box-shadow: 0 0 90px 30px rgb(var(--accent-rgb) / 0.2);
+}
+
+.hero-figure__hint {
+  position: absolute;
+  left: 50%;
+  bottom: 42%;
+  translate: -50% 0;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(var(--ink-rgb) / 0.28);
+}
+
+.identity {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.display-name {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: clamp(44px, 6.4vw, 78px);
+  line-height: 0.93;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.display-name__line {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.display-name__crest {
+  display: inline-grid;
+  place-items: center;
+  width: 1.06em;
+  height: 1.06em;
+  border-radius: var(--r-pill);
+  background: rgb(var(--plate-rgb) / 0.66);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stat-cluster {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.form-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-radius: var(--r-pill);
+  background: rgb(var(--plate-rgb) / 0.4);
+  box-shadow: inset 0 0 0 1px var(--line-bright);
+  backdrop-filter: blur(14px);
+}
+
+.stat-row {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.stat-card--primary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  justify-content: center;
+  min-width: 212px;
+  padding: 18px 22px;
+  border-radius: var(--r-md);
+  background: rgb(var(--plate-rgb) / 0.42);
+  box-shadow:
+    inset 0 0 0 1px var(--line-bright),
+    0 0 44px -14px var(--accent-glow);
+  backdrop-filter: blur(14px);
+}
+
+.stat-card__value {
+  font-size: 44px;
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.stat-card__caption {
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.stat-tiles {
+  display: flex;
+  gap: 12px;
+}
+
+.stat-tile {
+  min-width: 86px;
+  padding: 16px 18px;
+  border-radius: var(--r-md);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+  background: rgb(var(--plate-rgb) / 0.46);
+  backdrop-filter: blur(14px);
+}
+
+.stat-tile strong {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.stat-tile span {
+  font-size: 10.5px;
+  color: var(--faint);
+}
+
+/* --- recent form panel --- */
+
+.form-panel {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 14px;
+  border-radius: var(--r-lg);
+  background: rgb(var(--plate-rgb) / 0.56);
+  box-shadow:
+    inset 0 1px 0 rgb(var(--ink-rgb) / 0.11),
+    inset 0 0 0 1px var(--line),
+    -18px 24px 60px -20px rgb(var(--shadow-rgb) / 0.8);
+  backdrop-filter: blur(22px);
+  transform: perspective(1400px) rotateY(-7deg) rotateX(1.5deg);
+  transform-origin: right center;
+}
+
+.form-panel__head {
+  padding: 0 6px 10px;
+}
+
+/* One heading treatment for both blocks on the profile, so neither reads as
+   an afterthought: a plain sentence-case title with a line explaining it. */
+.section__title {
+  margin-bottom: 12px;
+}
+
+.section__title h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+.section__title p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.form-panel__head h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+/* The one line that says what the rows actually are — keep it legible. */
+.form-panel__head p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.form-panel__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.match-row {
+  display: grid;
+  grid-template-columns: 52px 1fr 52px;
+  align-items: center;
+  padding: 10px 8px;
+  border-radius: var(--r-md);
+  background: rgb(var(--ink-rgb) / 0.045);
+}
+
+.match-row__side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--faint);
+}
+
+.match-row__center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.match-row__score {
+  font-size: 21px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.match-row__score i {
+  font-style: normal;
+  color: var(--faint);
+  padding: 0 1px;
+}
+
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: rgb(var(--plate-rgb) / 0.5);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.rating--good {
+  color: var(--good);
+}
+
+.rating--mid {
+  color: var(--mid);
+}
+
+.rating--bad {
+  color: var(--bad);
+}
+
+/*
+ * The player's own match rating, sitting inside the result pill. It keeps the
+ * pill's colour rather than carrying its own: the result is the louder fact,
+ * and two colour scales in one 50px pill read as noise.
+ */
+.rating__score {
+  padding-left: 4px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 1px 0 0 var(--line);
+}
+
+/* Not a rating of zero — no rating was published. Say so, quietly. */
+.rating__score--na {
+  font-weight: 600;
+  font-size: 9.5px;
+  letter-spacing: 0.03em;
+  color: var(--faint);
+}

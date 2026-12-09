@@ -1,0 +1,37 @@
+/* light-theme corrections (must stay after the rest) */
+
+/*
+ * These are the places where the dark theme leans on a plate that is DARKER
+ * than the page. Flipped to white-on-light they lose all definition, so they
+ * get a hairline instead.
+ */
+[data-theme='light'] .stat-tile,
+[data-theme='light'] .pcard__stats span,
+[data-theme='light'] .result-row,
+[data-theme='light'] .honour,
+[data-theme='light'] .match-row {
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/*
+ * The radial vignette exists to hide the portrait's light-grey studio backdrop
+ * against a near-black stage. On a light page that backdrop already matches,
+ * so the vignette just carves the head out of the picture — drop it and fade
+ * the bottom edge only.
+ */
+[data-theme='light'] .hero-figure__photo {
+  filter: none;
+  mask-image: linear-gradient(to top, transparent, #000 15%);
+  mask-composite: add;
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+}
+
+/* The net lattice is drawn in ink — at dark-theme alpha it reads as dirt. */
+[data-theme='light'] .aura__net {
+  opacity: 0.05;
+}
+
+[data-theme='light'] .aura__motes i {
+  background: rgb(var(--accent-rgb) / 0.7);
+  box-shadow: 0 0 10px 2px rgb(var(--accent-rgb) / 0.3);
+}

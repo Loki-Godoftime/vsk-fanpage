@@ -1,0 +1,63 @@
+/* shared primitives (chips, pills, empty states) */
+
+.eyebrow {
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 13px;
+  border-radius: var(--r-pill);
+  font-size: 11.5px;
+  color: var(--muted);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.chip--solid {
+  background: rgb(var(--plate-rgb) / 0.78);
+  color: var(--text);
+  box-shadow: none;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel {
+  background: var(--panel);
+  border-radius: var(--r-lg);
+  box-shadow: inset 0 0 0 1px var(--line);
+  backdrop-filter: blur(20px);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.section__head {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.crest {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: var(--r-pill);
+  border: 1px solid;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.sparkline {
+  color: var(--accent-bright);
+  opacity: 0.9;
+}

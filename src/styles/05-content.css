@@ -1,0 +1,331 @@
+/* Content view + inline video player */
+
+.feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+  padding: 18px;
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.channel-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: var(--r-lg);
+  background:
+    radial-gradient(70% 180% at 0% 50%, rgb(var(--accent-rgb) / 0.26), transparent 70%),
+    var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.channel-bar__avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--r-pill);
+  object-fit: cover;
+  flex: 0 0 auto;
+  box-shadow: 0 0 0 2px rgb(var(--ink-rgb) / 0.1);
+}
+
+.channel-bar__text {
+  min-width: 0;
+  margin-right: auto;
+}
+
+.channel-bar__name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.channel-bar__meta {
+  margin: 1px 0 0;
+  font-size: 11.5px;
+  color: var(--faint);
+}
+
+.btn-subscribe {
+  flex: 0 0 auto;
+  padding: 10px 22px;
+  border-radius: var(--r-pill);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: none;
+  background: var(--grad-primary);
+  box-shadow: 0 8px 24px -10px var(--accent-glow);
+  transition: filter 0.18s ease, transform 0.18s ease;
+}
+
+.btn-subscribe:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.btn-ghost {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border-radius: var(--r-pill);
+  font-size: 12.5px;
+  color: var(--muted);
+  text-decoration: none;
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: color 0.18s ease, background 0.18s ease;
+}
+
+.btn-ghost:hover {
+  color: var(--text);
+  background: var(--panel-strong);
+}
+
+.btn-play {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: var(--r-pill);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--grad-primary);
+  transition: filter 0.18s ease;
+}
+
+.btn-play:hover {
+  filter: brightness(1.1);
+}
+
+/* --- inline player --- */
+
+.player {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: #000;
+}
+
+.player iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.player__poster {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  width: 100%;
+  display: block;
+}
+
+.player__poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.feature__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.link-btn {
+  padding: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+
+.link-btn:hover {
+  color: var(--accent-bright);
+}
+
+.video-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.search {
+  width: 240px;
+  padding: 9px 15px;
+  border-radius: var(--r-pill);
+  font-size: 12.5px;
+  color: var(--text);
+  background: var(--panel);
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--line);
+  outline: none;
+}
+
+.search::placeholder {
+  color: var(--faint);
+}
+
+.search:focus-visible {
+  box-shadow: inset 0 0 0 1px var(--line-bright);
+}
+
+.empty {
+  margin: 0;
+  padding: 40px 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--faint);
+}
+
+.load-more {
+  align-self: center;
+  padding: 11px 24px;
+  margin-bottom: 8px;
+  border-radius: var(--r-pill);
+  font-size: 12.5px;
+  color: var(--muted);
+  background: var(--panel);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: color 0.18s ease, background 0.18s ease;
+}
+
+.load-more:hover {
+  color: var(--text);
+  background: var(--panel-strong);
+}
+
+.thumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--bg-raise);
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  /* hqdefault is 16:9 content letterboxed into 4:3; `cover` into a 16:9 box
+     crops exactly the 12.5% bar on each side. Don't add extra scale. */
+  transition: transform 0.3s ease;
+}
+
+.thumb:hover img {
+  transform: scale(1.04);
+}
+
+.thumb__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(var(--scrim-rgb) / 0.6), transparent 55%);
+}
+
+.play-btn {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-pill);
+  display: grid;
+  place-items: center;
+  color: var(--text);
+  background: rgb(var(--plate-rgb) / 0.5);
+  box-shadow: inset 0 0 0 1px rgb(var(--ink-rgb) / 0.22);
+  backdrop-filter: blur(8px);
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.play-btn--lg {
+  width: 62px;
+  height: 62px;
+}
+
+.play-btn:hover {
+  transform: scale(1.06);
+  background: rgb(var(--accent-rgb) / 0.72);
+}
+
+.thumb__duration {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+}
+
+.feature__body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Khmer titles carry tall diacritics — keep leading generous and never
+   letter-space them. */
+.feature__title {
+  margin: 0;
+  font-size: 25px;
+  line-height: 1.45;
+  font-weight: 600;
+}
+
+.feature__title a,
+.video-card__title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.feature__title a:hover,
+.video-card__title a:hover {
+  color: var(--accent-bright);
+}
+
+.feature__meta,
+.video-card__meta {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--faint);
+}
+
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 18px;
+}
+
+.video-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.video-card__title {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  font-weight: 500;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  /* the clamp box must be taller than 2 lines or Khmer tops get shaved */
+  max-height: calc(2 * 1.55em + 0.22em);
+}

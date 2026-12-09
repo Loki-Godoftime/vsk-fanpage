@@ -1,0 +1,93 @@
+/* breakpoints for the sections above */
+
+@media (max-width: 1080px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .view--stage {
+    overflow-y: auto;
+  }
+
+  .form-panel {
+    transform: none;
+  }
+
+  .hero-figure {
+    opacity: 0.45;
+  }
+
+  .feature {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fixture {
+    grid-template-columns: 80px minmax(0, 1fr);
+    row-gap: 10px;
+  }
+
+  .fixture__meta {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+}
+
+/* The club chip is decoration — it yields before the nav starts clipping. */
+@media (max-width: 1040px) {
+  .topnav__club {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .topnav {
+    padding: 0 14px;
+    gap: 12px;
+  }
+}
+
+@media (max-width: 680px) {
+  :root {
+    --nav-h: 74px;
+  }
+
+  /* a full-size mark eats too much of a phone's nav bar */
+  .brand-mark {
+    --mark-w: 72px;
+  }
+
+  /* the tagline is wider than the shrunken mark — it would push the pills out */
+  .topnav__brand-text {
+    display: none;
+  }
+
+  .view {
+    padding: 16px 16px 24px;
+  }
+
+  /* labels drop; the pills become an icon strip that scrolls */
+  .nav-pill span {
+    display: none;
+  }
+
+  .nav-pill {
+    padding: 9px 11px;
+  }
+
+  .stat-tiles {
+    flex-wrap: wrap;
+  }
+
+  .channel-bar {
+    flex-wrap: wrap;
+  }
+
+  .channel-bar__text {
+    margin-right: 0;
+    flex: 1 1 auto;
+  }
+
+  .search {
+    width: 100%;
+  }
+}

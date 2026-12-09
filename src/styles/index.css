@@ -1,0 +1,23 @@
+/*
+ * One file per area of the app, loaded in cascade order — the numbers are the
+ * order, not a ranking. Keep them in sequence: 14-light-theme.css overrides
+ * rules defined above it, so moving it earlier silently breaks light mode.
+ *
+ * Tokens (colours, radii, --nav-h) live in ../index.css, which loads first.
+ */
+@import './01-shell.css';
+@import './02-top-nav.css';
+@import './03-topbar.css';
+@import './04-primitives.css';
+@import './05-content.css';
+@import './06-table.css';
+@import './07-fixtures.css';
+@import './08-squad.css';
+@import './09-player-media.css';
+@import './10-achievements.css';
+@import './11-responsive.css';
+@import './12-player-detail.css';
+@import './13-home.css';
+@import './14-light-theme.css';
+@import './15-countdown.css';
+@import './16-empty-states.css';
