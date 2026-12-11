@@ -4,12 +4,14 @@ import { SEASONS } from '../../data/form'
 import { CLUB as club } from '../../data/squad'
 import { CHANNEL as channel } from '../../data/videos'
 import type { TabId } from '../../navigation'
+import { FacebookPage } from './FacebookPage'
 import { Hero } from './Hero'
 import { HonoursStrip } from './HonoursStrip'
 import { LatestClip } from './LatestClip'
 import { MiniTable } from './MiniTable'
 import { NextUp } from './NextUp'
 import { RecentResults } from './RecentResults'
+import { SeasonLeaders } from './SeasonLeaders'
 import { SquadSpotlight } from './SquadSpotlight'
 
 /* ------------------------------------------------------------------ hero */
@@ -27,8 +29,10 @@ export function Home({ go }: { go: (t: TabId) => void }) {
         <NextUp go={go} />
         <MiniTable go={go} />
         <RecentResults go={go} />
+        <SeasonLeaders go={go} />
         <SquadSpotlight go={go} />
         <LatestClip go={go} />
+        <FacebookPage />
         <HonoursStrip go={go} />
       </div>
 

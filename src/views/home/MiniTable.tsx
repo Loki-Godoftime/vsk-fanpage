@@ -4,12 +4,19 @@ import { CURRENT_TABLE as SEASON, HOME_SLUG } from '../../data/standings'
 import type { GoTo } from './shared'
 
 export function MiniTable({ go }: GoTo) {
-  // Three rows around Visakha — enough to show who's being chased.
+  /*
+   * Five rows centred on Visakha — enough to show both who is being chased and
+   * who is chasing. The window slides rather than shrinks at the ends of the
+   * table, so a side sitting 1st or last still gets five rows of context.
+   */
   const window = useMemo(() => {
-    const i = SEASON.rows.findIndex((r) => r.slug === HOME_SLUG)
-    if (i < 0) return SEASON.rows.slice(0, 3)
-    const start = Math.max(0, Math.min(i - 1, SEASON.rows.length - 3))
-    return SEASON.rows.slice(start, start + 3)
+    const SIZE = 5
+    const rows = SEASON.rows
+    if (rows.length <= SIZE) return rows
+    const i = rows.findIndex((r) => r.slug === HOME_SLUG)
+    if (i < 0) return rows.slice(0, SIZE)
+    const start = Math.max(0, Math.min(i - 2, rows.length - SIZE))
+    return rows.slice(start, start + SIZE)
   }, [])
 
   return (

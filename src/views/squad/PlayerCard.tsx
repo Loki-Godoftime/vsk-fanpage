@@ -1,6 +1,5 @@
 import { initials } from '../../lib/initials'
-import { CURRENT_SEASON } from '../../data/form'
-import { isKeeper, type Player } from '../../data/squad'
+import { currentSeasonRow, headlineStat, type Player } from '../../data/squad'
 
 export function PlayerCard({ player, index, onOpen }: { player: Player; index: number; onOpen: () => void }) {
   /*
@@ -8,10 +7,8 @@ export function PlayerCard({ player, index, onOpen }: { player: Player; index: n
    * right now" read. A squad member with no row for the season has not played
    * in it, which is a real zero, not missing data: CPL lists him either way.
    */
-  const season = player.career.find((r) => r.season === CURRENT_SEASON.name)
-  const second = isKeeper(player)
-    ? { value: season?.cleanSheets ?? 0, label: 'Clean sheets' }
-    : { value: season?.goals ?? 0, label: 'Goals' }
+  const season = currentSeasonRow(player)
+  const second = headlineStat(player)
 
   return (
     <button

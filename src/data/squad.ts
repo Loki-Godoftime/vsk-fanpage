@@ -1,3 +1,4 @@
+import { CURRENT_SEASON } from './form'
 import club from './generated/club.json'
 
 /**
@@ -95,4 +96,24 @@ export function seasonCount(career: CareerRow[]): number {
     years.add(year ? year[1] : row.season)
   }
   return years.size
+}
+
+/*
+ * A player's row for the season the site is showing.
+ *
+ * CPL files one career row per competition, so this matches the league row by
+ * its exact label and deliberately ignores cup rows — "this season" on the
+ * site means the league campaign, the same campaign the table and fixtures
+ * describe. `undefined` means he has not featured in it.
+ */
+export function currentSeasonRow(p: Player): CareerRow | undefined {
+  return p.career.find((r) => r.season === CURRENT_SEASON.name)
+}
+
+/** The stat a player is judged on: clean sheets for keepers, goals for the rest. */
+export function headlineStat(p: Player): { value: number; label: string } {
+  const row = currentSeasonRow(p)
+  return isKeeper(p)
+    ? { value: row?.cleanSheets ?? 0, label: 'Clean sheets' }
+    : { value: row?.goals ?? 0, label: 'Goals' }
 }

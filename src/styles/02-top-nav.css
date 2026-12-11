@@ -108,14 +108,55 @@
 
 /* --- nav pills --- */
 
+/*
+ * The rail is the mask host; the nav inside it is the scroller. Keeping them
+ * separate means the fade sits over the pills without being scrolled away
+ * with them.
+ */
+.topnav__rail {
+  position: relative;
+  min-width: 0;
+  margin-right: auto;
+  /* the fade is a mask, so it works over any backdrop the bar is blurring */
+  --fade: 26px;
+  --mask-start: transparent;
+  --mask-end: transparent;
+}
+
+.topnav__rail.has-start {
+  --mask-start: #000;
+}
+
+.topnav__rail.has-end {
+  --mask-end: #000;
+}
+
+.topnav__rail.has-start,
+.topnav__rail.has-end {
+  mask-image: linear-gradient(
+    to right,
+    rgb(0 0 0 / 0) 0,
+    var(--mask-start) 0,
+    #000 var(--fade),
+    #000 calc(100% - var(--fade)),
+    var(--mask-end) 100%
+  );
+}
+
 .topnav__nav {
   display: flex;
   align-items: center;
   gap: 4px;
   min-width: 0;
-  margin-right: auto;
   overflow-x: auto;
   scrollbar-width: none;
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .topnav__nav {
+    scroll-behavior: auto;
+  }
 }
 
 .topnav__nav::-webkit-scrollbar {
@@ -164,6 +205,21 @@
   color: var(--muted);
   background: var(--panel);
   box-shadow: inset 0 0 0 1px var(--line);
+  /* it is a link to the Facebook page, but it reads as a chip, not as prose */
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.topnav__club:hover {
+  color: var(--text);
+  background: var(--panel-strong);
+  box-shadow: inset 0 0 0 1px var(--line-bright);
+}
+
+.topnav__club:focus-visible {
+  outline: 2px solid rgb(var(--accent-bright-rgb));
+  outline-offset: 3px;
 }
 
 .topnav__club img {
@@ -206,5 +262,64 @@
 @media (prefers-reduced-motion: reduce) {
   .theme-toggle__thumb {
     transition: none;
+  }
+}
+
+/* --- keyboard focus ---
+ *
+ * The bar is the first thing a keyboard user tabs into, and it previously had
+ * no visible focus at all. One ring style for every control in it.
+ *
+ * The ring uses --accent-bright, not --accent: the plain accent is a deep
+ * indigo that lands at 2.4:1 against this near-black bar, under the 3:1 WCAG
+ * asks of a focus indicator. The bright token clears it in both themes.
+ */
+.topnav__brand:focus-visible,
+.nav-pill:focus-visible,
+.theme-toggle:focus-visible {
+  outline: 2px solid rgb(var(--accent-bright-rgb));
+  outline-offset: 3px;
+  border-radius: var(--r-pill);
+}
+
+/* The ring must not be clipped by the rail's own overflow. */
+.topnav__nav {
+  padding: 4px 2px;
+}
+
+/* --- hover feedback on the toggle ---
+ *
+ * It looked inert: the track never responded, so it read as a label rather
+ * than a switch.
+ */
+.theme-toggle__track {
+  transition: background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.theme-toggle:hover .theme-toggle__track {
+  background: var(--panel-strong);
+  box-shadow: inset 0 0 0 1px var(--line-bright);
+}
+
+.theme-toggle:hover .theme-toggle__thumb {
+  box-shadow: 0 2px 10px -2px var(--accent-glow);
+}
+
+/* --- active pill ---
+ *
+ * The gradient alone carried the state. A slight lift separates it from the
+ * hover background, which was close enough to misread.
+ */
+.nav-pill.is-active {
+  font-weight: 600;
+}
+
+.nav-pill:active {
+  transform: translateY(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-pill:active {
+    transform: none;
   }
 }

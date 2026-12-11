@@ -548,3 +548,107 @@ Removed as unreferenced: `src/assets/` (Vite's stock `react.svg`/`vite.svg`
 plus an unused `hero.png`), `public/favicon.svg`, `public/icons.svg`. The repo
 is not under version control, so these were copied aside before deletion rather
 than simply removed.
+
+## Home: season leaders, and what a card may claim
+
+`Leading this season` sits beside `Squad spotlight`, and the pair only works
+because they answer different questions. The spotlight is career — 56 goals,
+108 appearances, the armband. The leaders card is the current league campaign
+alone, which is why a 7-goal season sits next to a 56-goal career without
+either looking wrong.
+
+Two rules keep it honest:
+
+- **A metric nobody has registered does not get a row.** "Top scorer — 0 goals"
+  asserts a standing nobody holds. If the season has produced no numbers at
+  all, the card removes itself from the grid rather than showing four zeros.
+- **Clean sheets are a keeper metric.** Outfield players return `null` rather
+  than 0, so an unused substitute cannot top a column he was never in.
+
+Level on a metric, the player who needed **fewer appearances** leads.
+
+Card heights in `.home-grid` are `align-items: stretch`, so cards sharing a row
+end level. That makes a tall card everyone else's problem: the Facebook embed sets the
+height of its row, which is why the video card beside it pushes its footer down
+with `margin-top: auto` rather than leaving a void.
+
+## The Facebook pages
+
+Two different pages, doing two different jobs:
+
+- The **nav chip** carries **Just Visakha - សេះខៀវ** (`/justvisakha`), the
+  supporters' page this site belongs to. សេះខៀវ is "Blue Horse" in Khmer.
+- The **home card** embeds the club's own **Visakha FC - Pride of Cambodia**
+  (`/visakhafc`, 325K followers) — the page to follow for official news.
+
+The club nickname in the hero and on the squad page is still "Blue Horse",
+because that is the club's nickname and not either page's name.
+
+`src/data/social.ts` is hand-written and deliberately outside `generated/`:
+Facebook serves pages behind a login wall and blocks automated requests, so no
+sync script can refresh it the way `sync:club` and `sync:videos` refresh theirs.
+
+The timeline is Facebook's official Page Plugin, embedded so the posts appear
+on the site rather than behind a click. Three things about it:
+
+- **It needs a pixel width.** Handing the plugin a percentage gives a fixed
+  340px box floating inside a wider card, so the width is measured from the
+  card with a `ResizeObserver` and fed back into the embed URL. It has no API
+  to re-lay-out in place, hence the remount on resize (`key={width}`).
+- **`hide_cover` and `small_header` do nothing.** Both are sent, and verified
+  arriving in the iframe URL; the current plugin ignores them. The header is a
+  fixed slab roughly 340px tall, so the only way to show more posts is a taller
+  frame — hence 560, and hence `.card--clip .clip__meta { margin-top: auto }`,
+  which spreads the neighbouring card's content over the height the embed sets
+  for the row instead of leaving a void under it.
+- **It has no dark variant.** It paints its own white Facebook surface, so the
+  card gives it a white plate to sit on rather than letting it punch a bright
+  hole in a dark grid.
+
+It also loads Facebook's scripts into the page — a tracking consideration that
+comes with the official embed, chosen over a hand-harvested snapshot because
+the posts stay current.
+
+## No back button
+
+`TopBar` used to open with a circular back chevron beside the title on every
+screen. Nothing ever passed `onBack`, so it had been a decorative control that
+did nothing when clicked — and it implied a navigation history the app does not
+have: the top nav switches views with `useState`, there is nowhere to go back
+to. The prev/next chevrons in the player overlay are a different control and
+still work.
+
+## The top bar
+
+Three things were wrong with it, none of them visible in a screenshot:
+
+- **No focus ring anywhere.** The bar is the first thing a keyboard user tabs
+  into and nothing indicated where focus was. The ring uses
+  `--accent-bright`, not `--accent`: the plain accent is a deep indigo that
+  measures **2.36:1** against the near-black bar, under the 3:1 WCAG asks of a
+  focus indicator. The bright token gives 4.25:1 dark and 9.15:1 light.
+- **The pill strip scrolled with no cue.** Its scrollbar is hidden, so below
+  ~860px the sections past the edge were simply invisible. A mask fades
+  whichever edge still has content behind it, and the active pill is scrolled
+  into view when the section changes.
+- **The theme toggle looked inert** — the track never responded to hover, so
+  it read as a label rather than a switch.
+
+## The rank card on a phone
+
+`.hero__rank` is `flex: 0 0 auto`, so once the hero wraps it kept its intrinsic
+193px and stranded ~90px of dead space beside it on a 375px screen. Below
+680px it now takes the full width and rearranges to use it: rank and "Full
+table" share the top line, the three figures spread across the bottom behind a
+rule.
+
+680px is not arbitrary — it is measured. The hero is still side by side at
+690px and 700px with no gap, so the breakpoint sits exactly where the flex
+container actually starts wrapping; a larger number would have stretched the
+card while it still had a neighbour.
+
+**The rules live at the end of `13-home.css`, not in `11-responsive.css`.**
+That file is `@import`ed *before* the home sheet, so at equal specificity the
+base `.hero__rank` rules would have won and the media query would have done
+nothing at all — silently, with no error anywhere. Anything overriding a home
+rule at a breakpoint has to go after it.
