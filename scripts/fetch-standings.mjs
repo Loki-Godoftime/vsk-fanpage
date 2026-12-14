@@ -1,6 +1,6 @@
 /**
  * Pulls real Cambodian Premier League standings from cpl-cambodia.com and
- * writes src/data/standings.json — every CPL season the site exposes.
+ * writes src/data/generated/standings.json — every CPL season the site exposes.
  *
  * Run with: npm run sync:standings
  *
@@ -26,7 +26,13 @@ const HEADERS = {
 const CPL_COMPETITION_ID = '1'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const DATA_DIR = resolve(ROOT, 'src/data')
+/*
+ * The app imports from src/data/generated/ — the hand-written modules in
+ * src/data/ sit one level up so a sync cannot eat them. Writing to src/data/
+ * here puts the files somewhere nothing reads, and the sync looks like it
+ * worked.
+ */
+const DATA_DIR = resolve(ROOT, 'src/data/generated')
 const CREST_DIR = resolve(ROOT, 'public/crests')
 const OUT = resolve(DATA_DIR, 'standings.json')
 

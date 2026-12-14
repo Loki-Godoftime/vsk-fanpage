@@ -1,6 +1,6 @@
 import { ChevronRight } from '../../components/icons'
 import { nextMatch, opponentOf } from '../../data/form'
-import { Countdown } from './Countdown'
+import { Countdown } from '../../components/Countdown'
 import { dayName } from './shared'
 import type { GoTo } from './shared'
 

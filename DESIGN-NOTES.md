@@ -652,3 +652,44 @@ That file is `@import`ed *before* the home sheet, so at equal specificity the
 base `.hero__rank` rules would have won and the media query would have done
 nothing at all — silently, with no error anywhere. Anything overriding a home
 rule at a breakpoint has to go after it.
+
+## The sync scripts wrote where nothing read
+
+Moving the generated JSON into `src/data/generated/` during the restructure
+left all three scripts still pointing `DATA_DIR` at `src/data/`. They kept
+scraping, kept reporting success — `wrote 5 seasons → src/data/fixtures.json` —
+and wrote files the app does not import. Nothing failed. The site simply never
+changed, which is the worst possible way for this to break: a sync that errors
+gets fixed, a sync that lies gets trusted.
+
+It surfaced only because a fixture refresh produced no visible change, and the
+tell was `git status` showing **untracked** `src/data/club.json` — a path that
+should not exist.
+
+`DATA_DIR` now carries a comment saying why it points at `generated/`. If a
+fourth script is ever added, copy that constant rather than writing the path
+fresh.
+
+## Two kinds of missing rating
+
+`sofascore.json` is a hand-harvested snapshot with a `captured` date, while
+fixtures refresh from a script. So the fixture list outruns the ratings, and a
+match can have no rating for two unrelated reasons:
+
+- **N/A** — he did not play, or came on too late to be rated.
+- **–** — the match was played after the snapshot was taken.
+
+Conflating them put a falsehood on the page: after the 12 December win the
+panel showed N/A against a match several players started, under a note saying
+"he did not play". The row now compares the match date with `SOFA_CAPTURED`,
+and the footnote explains the second marker only when a row actually uses it.
+
+## One countdown, two screens
+
+`Countdown` moved from `views/home/` to `components/` when Fixtures started
+using it — the rule from `src/README.md`: a component used by one page lives
+in that page's folder, one used by two or more lives in `components/`.
+
+On Fixtures it renders inside the next-match card, which only appears for a
+season with matches left to play. Picking 2025/26 from the season bar
+therefore cannot leave a clock ticking towards a game that finished a year ago.

@@ -1,5 +1,5 @@
 /**
- * Scrapes the Visakha FC channel's Videos tab and writes src/data/videos.json.
+ * Scrapes the Visakha FC channel's Videos tab and writes src/data/generated/videos.json.
  *
  * Run with: npm run sync:videos
  *
@@ -19,7 +19,13 @@ const CHANNEL = 'https://www.youtube.com/@VisakhaFCPrideofCambodia/videos?hl=en&
 const UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
 
-const DATA_DIR = resolve(ROOT, 'src/data')
+/*
+ * The app imports from src/data/generated/ — the hand-written modules in
+ * src/data/ sit one level up so a sync cannot eat them. Writing to src/data/
+ * here puts the files somewhere nothing reads, and the sync looks like it
+ * worked.
+ */
+const DATA_DIR = resolve(ROOT, 'src/data/generated')
 const CREST_DIR = resolve(ROOT, 'public/crests')
 const OUT = resolve(DATA_DIR, 'videos.json')
 const OUT_CHANNEL = resolve(DATA_DIR, 'channel.json')

@@ -4,8 +4,8 @@
  * Run with: npm run sync:club
  *
  * Writes:
- *   src/data/club.json     — founded / location / nickname + the current squad
- *   src/data/fixtures.json — every Visakha match, grouped by season
+ *   src/data/generated/club.json     — founded / location / nickname + the current squad
+ *   src/data/generated/fixtures.json — every Visakha match, grouped by season
  *
  * Squad photos and club crests download to public/ so nothing is hotlinked.
  *
@@ -28,7 +28,13 @@ const UA =
 const AJAX = { 'user-agent': UA, 'x-requested-with': 'XMLHttpRequest', referer: `${ORIGIN}/results` }
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
-const DATA_DIR = resolve(ROOT, 'src/data')
+/*
+ * The app imports from src/data/generated/ — the hand-written modules in
+ * src/data/ sit one level up so a sync cannot eat them. Writing to src/data/
+ * here puts the files somewhere nothing reads, and the sync looks like it
+ * worked.
+ */
+const DATA_DIR = resolve(ROOT, 'src/data/generated')
 const CREST_DIR = resolve(ROOT, 'public/crests')
 const PLAYER_DIR = resolve(ROOT, 'public/players')
 
@@ -539,4 +545,4 @@ for (const season of seasons) {
 }
 
 writeFileSync(resolve(DATA_DIR, 'fixtures.json'), `${JSON.stringify(out, null, 1)}\n`)
-process.stdout.write(`\nwrote ${out.length} seasons → src/data/fixtures.json\n`)
+process.stdout.write(`\nwrote ${out.length} seasons → src/data/generated/fixtures.json\n`)

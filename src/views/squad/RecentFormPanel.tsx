@@ -1,9 +1,15 @@
 import { outcome, recentForm } from '../../data/form'
-import { sofaForm } from '../../data/sofa'
+import { SOFA_CAPTURED, sofaForm } from '../../data/sofa'
 import type { Player } from '../../data/squad'
 
 const resultBand = (result: 'w' | 'd' | 'l') =>
   result === 'w' ? 'good' : result === 'd' ? 'mid' : 'bad'
+
+const captured = new Date(`${SOFA_CAPTURED}T00:00:00`).toLocaleDateString('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+})
 
 /**
  * The club's last five results, each carrying this player's match rating.
@@ -14,6 +20,7 @@ export function RecentFormPanel({ player }: { player: Player }) {
   const sofa = sofaForm(player.slug)
   const form = recentForm(5)
   const ratingByDate = new Map((sofa?.last5 ?? []).map((m) => [m.date, m.rating]))
+  const anyUncaptured = form.some((m) => !ratingByDate.has(m.date) && m.date > SOFA_CAPTURED)
 
   return (
     <aside className="form-panel">
@@ -36,6 +43,14 @@ export function RecentFormPanel({ player }: { player: Player }) {
           const score = match.score!
           const result = outcome(match)
           const rating = ratingByDate.get(match.date)
+          /*
+           * Two different absences, and conflating them puts a falsehood on
+           * the page. A match played AFTER the snapshot was taken has no
+           * rating here because nobody has collected one yet — saying "he did
+           * not play" about it would be wrong, and the fixtures refresh
+           * automatically while this file does not.
+           */
+          const uncaptured = rating === undefined && match.date > SOFA_CAPTURED
 
           return (
             <li key={match.id} className="match-row">
@@ -47,8 +62,15 @@ export function RecentFormPanel({ player }: { player: Player }) {
               <div className="match-row__center">
                 <span className={`rating rating--${resultBand(result)}`}>
                   {result.toUpperCase()}
-                  <b className={`rating__score${rating === undefined ? ' rating__score--na' : ''}`}>
-                    {rating === undefined ? 'N/A' : rating.toFixed(1)}
+                  <b
+                    className={`rating__score${rating === undefined ? ' rating__score--na' : ''}`}
+                    title={
+                      uncaptured
+                        ? `Played after the ratings snapshot of ${captured}`
+                        : undefined
+                    }
+                  >
+                    {rating !== undefined ? rating.toFixed(1) : uncaptured ? '–' : 'N/A'}
                   </b>
                 </span>
                 <span className="match-row__score">
@@ -68,7 +90,14 @@ export function RecentFormPanel({ player }: { player: Player }) {
       <p className="form-panel__note">
         {sofa ? (
           <>
-            <b>N/A</b> — he did not play, or came on too late to be rated. Ratings from{' '}
+            <b>N/A</b> — he did not play, or came on too late to be rated.
+            {anyUncaptured && (
+              <>
+                {' '}
+                <b>–</b> — played after this snapshot was taken on {captured}.
+              </>
+            )}{' '}
+            Ratings from{' '}
             <a href={sofa.url} target="_blank" rel="noreferrer">
               Sofascore
             </a>

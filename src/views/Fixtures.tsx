@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Countdown } from '../components/Countdown'
 import { TopBar } from '../components/TopBar'
 import { SEASONS, outcomeOf as outcome, type Match, type Side } from '../data/form'
 
@@ -79,6 +80,13 @@ function NextMatch({ match }: { match: Match }) {
           <strong>{match.away.name}</strong>
         </div>
       </div>
+
+      {/*
+        * The same countdown the home page runs. It only appears for a season
+        * with matches left to play, so picking an old season from the season
+        * bar cannot leave a clock ticking towards a game played years ago.
+        */}
+      <Countdown date={match.date} kickOff={match.kickOff} />
 
       <p className="next-match__venue">{match.venue}</p>
 

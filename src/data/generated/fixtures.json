@@ -238,7 +238,10 @@
      "logo": "/crests/vsk-1687428567.png",
      "isVisakha": true
     },
-    "score": null,
+    "score": {
+     "home": 1,
+     "away": 3
+    },
     "url": "https://www.cpl-cambodia.com/match/971"
    },
    {
