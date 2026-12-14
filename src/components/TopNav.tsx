@@ -3,7 +3,6 @@ import { MoonIcon, SunIcon } from './icons'
 import { TABS, type TabId } from '../navigation'
 import type { Theme } from '../hooks/useTheme'
 import { FAN_PAGE } from '../data/social'
-import club from '../data/generated/club.json'
 
 type Props = {
   active: TabId
@@ -85,7 +84,7 @@ export function TopNav({ active, onChange, theme, onToggleTheme }: Props) {
           rel="noreferrer"
           title={`${FAN_PAGE.name} on Facebook`}
         >
-          <img src={club.crest} alt="" width="26" height="26" />
+          <img src="/brand/just-visakha.png" alt="" width="26" height="26" />
           <span>{FAN_PAGE.name}</span>
         </a>
 

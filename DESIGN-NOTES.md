@@ -693,3 +693,27 @@ in that page's folder, one used by two or more lives in `components/`.
 On Fixtures it renders inside the next-match card, which only appears for a
 season with matches left to play. Picking 2025/26 from the season bar
 therefore cannot leave a clock ticking towards a game that finished a year ago.
+
+## The Just Visakha badge
+
+`public/brand/just-visakha.png` is the fan page's own logo, supplied by the
+page owner and processed to sit in the nav chip. Three things had to happen to
+it, and the order matters:
+
+1. **The paper background came off by flood-filling inward from the edges**, not
+   by removing white globally. The horse's mane and highlights are white too;
+   a global cut punches holes in them. Pixels enclosed by the artwork's dark
+   outlines are never reached by a fill that starts at the border.
+2. **The white sticker rim was put back** by growing the artwork mask ~10px into
+   the cleared background. Without it the navy shield all but vanished against
+   the near-black bar — the first attempt read as a faint gold outline around
+   nothing. The rim is part of the original design, and it is what makes the
+   badge legible at 26px.
+3. **The Khmer wordmark was cropped off.** It overlaps the shield's bottom
+   point, so there is no cut that keeps the whole shield and loses all of the
+   text; at chip size the letters are illegible noise, and the chip already
+   spells សេះខៀវ in live text beside it. The cut is at 66% of the logo's
+   height, chosen by comparing renders at the actual 26px.
+
+Exported at 96px tall — about 4x its rendered size — so it stays sharp on a
+retina display.
