@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { useT } from '../i18n/context'
 
 function useCountdown(date: string, kickOff: string) {
   const target = useMemo(() => new Date(`${date}T${kickOff || '00:00'}`).getTime(), [date, kickOff])
@@ -31,21 +32,26 @@ function useCountdown(date: string, kickOff: string) {
 const pad = (n: number) => String(n).padStart(2, '0')
 
 export function Countdown({ date, kickOff }: { date: string; kickOff: string }) {
+  const t = useT()
   const left = useCountdown(date, kickOff)
 
   if (!left) {
     return (
       <div className="countdown countdown--live">
-        <span className="countdown__kick">Kick-off</span>
+        <span className="countdown__kick">{t('cd.kickoff')}</span>
       </div>
     )
   }
 
+  /*
+   * `key` is the unit id, not the label: Khmer uses the same word for one day
+   * and many (ថ្ងៃ), so labels alone are not unique and React would warn.
+   */
   const units = [
-    { value: left.days, label: left.days === 1 ? 'Day' : 'Days' },
-    { value: left.hours, label: 'Hrs' },
-    { value: left.minutes, label: 'Min' },
-    { value: left.seconds, label: 'Sec' },
+    { key: 'd', value: left.days, label: t(left.days === 1 ? 'cd.day' : 'cd.days') },
+    { key: 'h', value: left.hours, label: t('cd.hrs') },
+    { key: 'm', value: left.minutes, label: t('cd.min') },
+    { key: 's', value: left.seconds, label: t('cd.sec') },
   ]
 
   return (
@@ -53,10 +59,10 @@ export function Countdown({ date, kickOff }: { date: string; kickOff: string }) 
       className="countdown"
       role="timer"
       aria-live="off"
-      aria-label={`${left.days} days, ${left.hours} hours, ${left.minutes} minutes until kick-off`}
+      aria-label={`${left.days} ${t('cd.days')}, ${left.hours} ${t('cd.hrs')}, ${left.minutes} ${t('cd.min')} — ${t('cd.kickoff')}`}
     >
       {units.map((u, i) => (
-        <span key={u.label} className="countdown__unit">
+        <span key={u.key} className="countdown__unit">
           <b>{i === 0 ? u.value : pad(u.value)}</b>
           <small>{u.label}</small>
         </span>

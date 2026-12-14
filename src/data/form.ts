@@ -1,6 +1,13 @@
 import fixtures from './generated/fixtures.json'
 
-export type Side = { name: string; abbr: string; logo: string; isVisakha: boolean }
+/** `nameKm` is CPL's own Khmer name for the club; '' when it has none. */
+export type Side = {
+  name: string
+  nameKm: string
+  abbr: string
+  logo: string
+  isVisakha: boolean
+}
 
 export type Match = {
   id: number

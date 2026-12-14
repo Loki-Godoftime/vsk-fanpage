@@ -93,6 +93,54 @@ function parseRow(html) {
   }
 }
 
+/** Khmer script block — tells a real translation from an untouched Latin name. */
+const KHMER = /[\u1780-\u17ff]/
+
+/**
+ * One session cookie from /lang/km, reused for every season's Khmer pass.
+ * Resolved once; a failure degrades to English rather than aborting the sync.
+ */
+const kmCookie = await (async () => {
+  try {
+    const res = await fetch(`${ORIGIN}/lang/km`, { headers: { 'user-agent': UA }, redirect: 'manual' })
+    return (res.headers.getSetCookie?.() ?? []).map((c) => c.split(';')[0]).join('; ')
+  } catch {
+    return ''
+  }
+})()
+
+/*
+ * slug -> Khmer club name.
+ *
+ * NOT from /ajax-get-standing: that endpoint ignores the language cookie and
+ * returns English whatever the session is set to (verified both ways). The
+ * club page does honour it, so each club is read once from /club/<slug> and
+ * cached — clubs repeat across seasons, so this is ~15 requests, not one per
+ * row per season.
+ */
+const kmNameCache = new Map()
+
+async function khmerName(slug) {
+  if (!kmCookie || !slug) return ''
+  if (kmNameCache.has(slug)) return kmNameCache.get(slug)
+
+  let name = ''
+  try {
+    const res = await fetch(`${ORIGIN}/club/${slug}`, {
+      headers: { 'user-agent': UA, cookie: kmCookie },
+    })
+    if (res.ok) {
+      const html = await res.text()
+      const h1 = strip(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? '')
+      if (KHMER.test(h1)) name = h1
+    }
+  } catch {
+    // a club that will not load just keeps its English name
+  }
+  kmNameCache.set(slug, name)
+  return name
+}
+
 async function fetchSeason(season) {
   const res = await fetch(`${ORIGIN}/ajax-get-standing?competition_season_id=${season.id}`, {
     headers: HEADERS,
@@ -100,9 +148,14 @@ async function fetchSeason(season) {
   if (!res.ok) throw new Error(`season ${season.id}: HTTP ${res.status}`)
 
   const { html } = await res.json()
-  const rows = [...html.matchAll(/<tr class="[^"]*">([\s\S]*?)<\/tr>/g)]
+  const parsedRows = [...html.matchAll(/<tr class="[^"]*">([\s\S]*?)<\/tr>/g)]
     .map((m) => parseRow(m[1]))
     .filter(Boolean)
+
+  // '' rather than null: the key must exist on every row or the generated
+  // JSON becomes a union TypeScript will not accept as one row type.
+  const rows = []
+  for (const r of parsedRows) rows.push({ ...r, nameKm: await khmerName(r.slug) })
 
   return {
     id: season.id,

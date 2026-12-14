@@ -3,6 +3,7 @@ import { MoonIcon, SunIcon } from './icons'
 import { TABS, type TabId } from '../navigation'
 import type { Theme } from '../hooks/useTheme'
 import { FAN_PAGE } from '../data/social'
+import { useLang } from '../i18n/context'
 
 type Props = {
   active: TabId
@@ -12,6 +13,7 @@ type Props = {
 }
 
 export function TopNav({ active, onChange, theme, onToggleTheme }: Props) {
+  const { lang, setLang, t } = useLang()
   const navRef = useRef<HTMLElement>(null)
   const activeRef = useRef<HTMLButtonElement>(null)
   /*
@@ -35,7 +37,9 @@ export function TopNav({ active, onChange, theme, onToggleTheme }: Props) {
     const ro = new ResizeObserver(measure)
     ro.observe(el)
     return () => ro.disconnect()
-  }, [measure])
+    // `lang` is a dependency because Khmer labels are wider than the English
+    // ones — the overflow fades are wrong until the strip is measured again.
+  }, [measure, lang])
 
   // Keep the current section in view when the strip is too narrow to show all of it.
   useEffect(() => {
@@ -48,13 +52,13 @@ export function TopNav({ active, onChange, theme, onToggleTheme }: Props) {
         <span className="brand-mark">
           <img src="/brand/vsk-monogram.png" alt="Visakha FC" />
         </span>
-        <span className="topnav__brand-text">Fan webpage</span>
+        <span className="topnav__brand-text">{t('shell.tagline')}</span>
       </button>
 
       <div
         className={`topnav__rail${edges.start ? ' has-start' : ''}${edges.end ? ' has-end' : ''}`}
       >
-        <nav className="topnav__nav" aria-label="Sections" ref={navRef} onScroll={measure}>
+        <nav className="topnav__nav" aria-label={t('nav.home')} ref={navRef} onScroll={measure}>
           {TABS.map((tab) => {
             const Icon = tab.icon
             const isActive = tab.id === active
@@ -69,7 +73,7 @@ export function TopNav({ active, onChange, theme, onToggleTheme }: Props) {
                 onClick={() => onChange(tab.id)}
               >
                 <Icon size={17} />
-                <span>{tab.label}</span>
+                <span>{t(tab.labelKey)}</span>
               </button>
             )
           })}
@@ -84,15 +88,44 @@ export function TopNav({ active, onChange, theme, onToggleTheme }: Props) {
           rel="noreferrer"
           title={`${FAN_PAGE.name} on Facebook`}
         >
-          <img src="/brand/just-visakha.png" alt="" width="26" height="26" />
           <span>{FAN_PAGE.name}</span>
         </a>
+
+        {/*
+          * Both languages are on screen, each written in its own script, and
+          * the active one is marked. A single toggle labelled in the OTHER
+          * language has to be read before it can be understood; this says what
+          * the choices are and which one you are in without being read at all.
+          *
+          * Two buttons rather than one switch: picking the language you are
+          * already in is then a no-op instead of a surprise.
+          */}
+        <div className="lang-switch" role="group" aria-label={t('shell.langTitle')}>
+          <button
+            type="button"
+            lang="en"
+            className={`lang-switch__opt${lang === 'en' ? ' is-active' : ''}`}
+            aria-pressed={lang === 'en'}
+            onClick={() => setLang('en')}
+          >
+            EN
+          </button>
+          <button
+            type="button"
+            lang="km"
+            className={`lang-switch__opt${lang === 'km' ? ' is-active' : ''}`}
+            aria-pressed={lang === 'km'}
+            onClick={() => setLang('km')}
+          >
+            ខ្មែរ
+          </button>
+        </div>
 
         <button
           type="button"
           className="theme-toggle"
           onClick={onToggleTheme}
-          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          aria-label={theme === 'dark' ? t('shell.toLight') : t('shell.toDark')}
           title={theme === 'dark' ? 'Light mode' : 'Dark mode'}
         >
           <span className="theme-toggle__track">

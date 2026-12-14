@@ -694,26 +694,158 @@ On Fixtures it renders inside the next-match card, which only appears for a
 season with matches left to play. Picking 2025/26 from the season bar
 therefore cannot leave a clock ticking towards a game that finished a year ago.
 
-## The Just Visakha badge
+## The Just Visakha chip is text only
 
-`public/brand/just-visakha.png` is the fan page's own logo, supplied by the
-page owner and processed to sit in the nav chip. Three things had to happen to
-it, and the order matters:
+The nav chip carrying the fan page's name is plain text. A version with the
+page's badge beside it was built and removed: at chip size the shield read as
+a dark smudge against the near-black bar, and it competed with the Khmer in
+the name rather than supporting it.
 
-1. **The paper background came off by flood-filling inward from the edges**, not
-   by removing white globally. The horse's mane and highlights are white too;
-   a global cut punches holes in them. Pixels enclosed by the artwork's dark
-   outlines are never reached by a fill that starts at the border.
-2. **The white sticker rim was put back** by growing the artwork mask ~10px into
-   the cleared background. Without it the navy shield all but vanished against
-   the near-black bar — the first attempt read as a faint gold outline around
-   nothing. The rim is part of the original design, and it is what makes the
-   badge legible at 26px.
-3. **The Khmer wordmark was cropped off.** It overlaps the shield's bottom
-   point, so there is no cut that keeps the whole shield and loses all of the
-   text; at chip size the letters are illegible noise, and the chip already
-   spells សេះខៀវ in live text beside it. The cut is at 66% of the logo's
-   height, chosen by comparing renders at the actual 26px.
+The processed asset is in git history (`ff875e8`,
+`public/brand/just-visakha.png`) if it is ever wanted again:
 
-Exported at 96px tall — about 4x its rendered size — so it stays sharp on a
-retina display.
+    git checkout ff875e8 -- public/brand/just-visakha.png
+
+Worth keeping from that attempt, if a badge is ever added anywhere:
+
+- **Cut the paper background by flood-filling inward from the edges**, never by
+  removing white globally — the horse's mane and highlights are white too, and
+  a global cut punches holes through them.
+- **Keep the white sticker rim.** Grown back ~10px into the cleared area, it is
+  the only reason a navy shield is legible on a dark bar.
+- **Size artwork by height, not into a square box.** The logo is wider than
+  tall, so `object-fit: contain` in a square fits it by width and strands dead
+  space above and below — it looks small whatever size you give it.
+
+## Two languages, and what each one is allowed to say
+
+The site runs in English or Khmer, chosen with the pill beside the theme
+switch and remembered in `localStorage`. `<html>` carries both `lang` and
+`data-lang`, so the stylesheet and a screen reader agree on which it is.
+
+The split is strict, and it is the point:
+
+- **The site's own words** — headings, labels, buttons, empty states — live in
+  `src/i18n/strings.ts`, written out in both languages.
+- **CPL's words** — club names, player names, positions — are never
+  translated here. They are fetched from CPL *in Khmer* and stored beside the
+  English on the same record (`nameKm`). `n(en, km)` picks one at render time.
+
+So a re-sync updates both languages at once, and a Khmer club name can never
+drift away from the English one beside it, because nobody here is maintaining
+a second list.
+
+Where CPL has no Khmer — seven foreign players, who come back in Latin —
+`nameKm` is null and the English name shows in the Khmer UI. That is what CPL
+itself does, and it beats inventing a transliteration.
+
+### The language control shows both options, not a toggle
+
+`EN` and `ខ្មែរ`, each set in its own script, with the active one carrying a
+raised plate — not just a colour, so it survives a colour-blind reader and a
+dim screen. Each option carries its own `lang` attribute, so a screen reader
+pronounces `ខ្មែរ` as Khmer rather than reading it as English.
+
+The first version was a single toggle labelled in the language it switched
+*to*. That is a riddle: it has to be read and reasoned about before it can be
+used, and it never says which language you are currently in. Two buttons state
+the choice and the current state at a glance, and picking the language you are
+already in is a no-op rather than a surprise.
+
+One sizing trap came out of this. The control holds a Khmer label in **both**
+languages, so it is already sized for the taller Khmer line box — and the
+blanket Khmer-mode padding in `17-khmer.css` applied on top of that took it to
+41px beside a 28px theme toggle. It is deliberately excluded from that rule.
+
+### Two fonts, one job each
+
+Kdam Thmor Pro is the display face, on titles only. Kantumruy Pro is
+everything else. Both carry Latin as well as Khmer, so a mixed line renders in
+one typeface instead of breaking at the script boundary — which is why the
+Latin system stack sits *behind* them as a fallback, not in front.
+
+They are vendored into `public/fonts/` by `npm run sync:fonts` rather than
+linked to `fonts.googleapis.com`: the same reason crests and player photos are
+downloaded. Asking for the variable axis instead of five static weights took
+the payload from 465 KB to 111 KB.
+
+### Khmer is never letter-spaced
+
+`17-khmer.css` kills `letter-spacing` under `[data-lang='km']` with
+`!important`, which is not a shortcut. Khmer stacks diacritics above and below
+the base consonant and hangs subscript consonants beneath it; the font places
+those marks relative to the glyph they belong to. Tracking slides the base
+glyph out from under its own marks and a mark lands over the neighbouring
+letter. It does not look loose — it misreads. The rule is absolute, so an
+escape hatch could only ever be a bug.
+
+The same block gives pills and chips more vertical room: Khmer reaches further
+above and below the baseline than Latin, so a box sized to Latin crops it.
+
+### Dates are hand-rolled, because Intl lied
+
+`Intl.DateTimeFormat.supportedLocalesOf(['km-KH'])` returns an **empty array**
+in the browsers this targets — there is no Khmer locale data. Asking for
+`km-KH` does not throw and does not warn: it silently falls back to the
+runtime default, which rendered American `Sat, Dec 12, 2026` on a page that
+was otherwise entirely Khmer. `src/i18n/dates.ts` spells out nineteen words
+instead. A table that always renders beats an API that quietly degrades.
+
+Numerals stay Latin in both languages. Khmer numerals are correct in prose,
+but every date here sits beside scores and table columns aligned in
+`tabular-nums`; switching only the dates would break that alignment.
+
+### Language detection reads the order, not the set
+
+A Cambodian browser typically reports `['en-US', 'en-KH', 'km-KH']` — English
+first, Khmer still present. The first version asked "does `km` appear
+anywhere?" and handed Khmer to readers who had asked for English. It now walks
+the list in order and takes the first entry naming either language.
+
+## The match summary screen
+
+Tapping any fixture or result opens a summary: the scoreline, the half-time
+score, and the event timeline. It is an overlay, not a tab, following
+PlayerDetail — the list behind it keeps its season, filter and scroll
+position, so closing returns you to the row you tapped.
+
+Scope is deliberately CPL's *summary* panel and nothing else. Lineups are a
+separate panel there carrying 42 player rows per match; they are not synced,
+so there is nothing here that can render half-populated.
+
+### Event kind comes from the icon, not the label
+
+`type` is derived from CPL's event icon filename, not its label text. The
+label is prose and changes with the site language; the icon does not. Colour
+and icon are driven by `type`, so they survive translation — which is exactly
+what the label does not do.
+
+### Coverage is partial, and says so
+
+94 of 125 played matches have a timeline. The 2022 season has **none** — CPL
+never published events that far back. A match without one still opens and
+shows its scoreline with a line saying no timeline was published, rather than
+an empty screen that looks broken.
+
+### The phone layout loses a dimension, so it replaces it
+
+Above 620px, events sit in the column of the club that caused them: which side
+scored is legible before a word is read. Below it the columns collapse into
+one and that signal is gone — so each card grows the club's crest, which is
+hidden again as soon as the columns return.
+
+### Every animation is an entrance
+
+The spine draws downward, minute pills pop, and event cards slide in from
+their own side on a stagger that follows the spine. Then it stops. Nothing
+loops: a timeline that keeps moving competes with the text, and this screen
+exists to be read. `prefers-reduced-motion` removes the travel *and* the
+delays — staggering content with the movement taken out is just text arriving
+late for no visible reason.
+
+### Match rows are buttons now
+
+They used to be links out to CPL. Since they open an in-app screen they are
+`<button>`s, which meant resetting the font, border and alignment a link got
+for free — and adding a focus ring, which a styled `border: 0` button does not
+get at all.

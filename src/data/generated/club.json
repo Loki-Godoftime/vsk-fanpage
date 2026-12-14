@@ -1,9 +1,12 @@
 {
  "name": "Visakha FC",
+ "nameKm": "វិសាខា",
  "slug": "visakha-fc",
  "founded": "2016",
  "location": "Phnom Penh Capital",
+ "locationKm": "",
  "nickname": "Blue Horse",
+ "nicknameKm": "សេះខៀវ",
  "crest": "/crests/visakha-fc-club.png",
  "url": "https://www.cpl-cambodia.com/club/visakha-fc",
  "squadSource": "https://en.wikipedia.org/wiki/Visakha_FC",
@@ -11,6 +14,7 @@
   {
    "slug": "keo-soksela",
    "name": "KEO SOKSELA",
+   "nameKm": "កែវ សុខសិលា",
    "position": "Goalkeepers",
    "nationality": "Cambodia",
    "number": "1",
@@ -122,6 +126,7 @@
   {
    "slug": "vy-phanith",
    "name": "VY PHANITH",
+   "nameKm": "វី ផានិត",
    "position": "Goalkeepers",
    "nationality": "Cambodia",
    "number": "13",
@@ -173,6 +178,7 @@
   {
    "slug": "chhert-samdy",
    "name": "CHHERT SAMDY",
+   "nameKm": "ឈើត សាមឌី",
    "position": "Goalkeepers",
    "nationality": "Cambodia",
    "number": "33",
@@ -260,6 +266,7 @@
   {
    "slug": "soeun-rithvirakvathana",
    "name": "SOEUN RITHVIRAKVATHANA",
+   "nameKm": "សឿន រិទ្ធវីរៈវឌ្ឍនា",
    "position": "Goalkeepers",
    "nationality": "Cambodia",
    "number": "56",
@@ -359,6 +366,7 @@
   {
    "slug": "tancler-ambiel-lucas",
    "name": "TANCLER AMBIEL LUCAS",
+   "nameKm": null,
    "position": "Defenders",
    "nationality": "Brazil",
    "number": "4",
@@ -410,6 +418,7 @@
   {
    "slug": "sin-sophanat",
    "name": "SIN SOPHANAT",
+   "nameKm": "ស៊ិន សុផាណាត់",
    "position": "Defenders",
    "nationality": "Cambodia",
    "number": "20",
@@ -521,6 +530,7 @@
   {
    "slug": "in-sodavid",
    "name": "IN SODAVID",
+   "nameKm": "អ៊ិន សូដាវីដ",
    "position": "Midfielders",
    "nationality": "Cambodia",
    "number": "23",
@@ -632,6 +642,7 @@
   {
    "slug": "chan-sarapich",
    "name": "CHAN SARAPICH",
+   "nameKm": "ចាន់ សារ៉ាពេជ្រ",
    "position": "Defenders",
    "nationality": "Cambodia",
    "number": "26",
@@ -731,6 +742,7 @@
   {
    "slug": "ouk-sovann",
    "name": "OUK SOVANN",
+   "nameKm": "អ៊ុក សុវណ្ណ",
    "position": "Defenders",
    "nationality": "Cambodia",
    "number": "27",
@@ -842,6 +854,7 @@
   {
    "slug": "phan-vreak",
    "name": "PHAN VREAK",
+   "nameKm": "ផាន វិរៈ",
    "position": "Defenders",
    "nationality": "Cambodia",
    "number": "91",
@@ -905,6 +918,7 @@
   {
    "slug": "sor-rotana",
    "name": "SOR ROTANA",
+   "nameKm": "ស រតនា",
    "position": "Defenders",
    "nationality": "Cambodia",
    "number": "5",
@@ -918,7 +932,7 @@
     "appearances": 77,
     "cleanSheets": 0,
     "goals": 15,
-    "assists": 6,
+    "assists": 7,
     "subs": 37,
     "mvp": 4,
     "yellow": 4,
@@ -931,7 +945,7 @@
      "apps": 10,
      "cleanSheets": 0,
      "goals": 0,
-     "assists": 0,
+     "assists": 1,
      "subs": 0,
      "mvp": 0,
      "yellow": 1,
@@ -1016,6 +1030,7 @@
   {
    "slug": "sin-kakada",
    "name": "SIN KAKADA",
+   "nameKm": "ស៊ិន កក្តដា",
    "position": "Midfielders",
    "nationality": "Cambodia",
    "number": "11",
@@ -1127,6 +1142,7 @@
   {
    "slug": "ly-sok-kryya",
    "name": "LY SOK KRYYA",
+   "nameKm": "លី សុខគ្រីយ៉ា",
    "position": "Midfielders",
    "nationality": "Cambodia",
    "number": "12",
@@ -1178,6 +1194,7 @@
   {
    "slug": "gai-pa-ousman",
    "name": "GAI PA OUSMAN",
+   "nameKm": null,
    "position": "Forwards",
    "nationality": "Gambia",
    "number": "15",
@@ -1229,6 +1246,7 @@
   {
    "slug": "ken-chansopheak",
    "name": "KEN CHANSOPHEAK",
+   "nameKm": "កែន ច័ន្ទសុភ័ក្រ្ត",
    "position": "Defenders",
    "nationality": "Cambodia",
    "number": "25",
@@ -1340,6 +1358,7 @@
   {
    "slug": "cuellar-mendoza-jaume-albert",
    "name": "CUELLAR MENDOZA JAUME ALBERT",
+   "nameKm": null,
    "position": "Forwards",
    "nationality": "Spain",
    "number": "28",
@@ -1391,6 +1410,7 @@
   {
    "slug": "tha-kriya",
    "name": "THA KRIYA",
+   "nameKm": "ថា គ្រីយ៉ា",
    "position": "Midfielders",
    "nationality": "Cambodia",
    "number": "34",
@@ -1490,6 +1510,7 @@
   {
    "slug": "sieam-reaksa",
    "name": "SIEAM REAKSA",
+   "nameKm": "សៀម រក្សា",
    "position": "Midfielders",
    "nationality": "Cambodia",
    "number": "37",
@@ -1541,6 +1562,7 @@
   {
    "slug": "sorn-chanreaksmey",
    "name": "SORN CHANREAKSMEY",
+   "nameKm": "សន ច័ន្ទរស្មី",
    "position": "Midfielders",
    "nationality": "Cambodia",
    "number": "42",
@@ -1628,6 +1650,7 @@
   {
    "slug": "koem-chhayheng",
    "name": "KOEM CHHAYHENG",
+   "nameKm": "គឹម ឆាយហេង",
    "position": "Midfielders",
    "nationality": "Cambodia",
    "number": "82",
@@ -1715,6 +1738,7 @@
   {
    "slug": "sin-sovannmakara",
    "name": "SIN SOVANNMAKARA",
+   "nameKm": "ស៊ិន សុវណ្ណមករា",
    "position": "Midfielders",
    "nationality": "Cambodia",
    "number": "88",
@@ -1826,6 +1850,7 @@
   {
    "slug": "leng-nora",
    "name": "LENG NORA",
+   "nameKm": "ឡេង ណូរ៉ា",
    "position": "Defenders",
    "nationality": "Cambodia",
    "number": "99",
@@ -1949,6 +1974,7 @@
   {
    "slug": "ewolo-ulrich-donovan",
    "name": "EWOLO ULRICH DONOVAN",
+   "nameKm": null,
    "position": "Forwards",
    "nationality": "Cameroon",
    "number": "7",
@@ -2000,6 +2026,7 @@
   {
    "slug": "seedorf-sherwin-dandey",
    "name": "SEEDORF SHERWIN DANDEY",
+   "nameKm": null,
    "position": "Forwards",
    "nationality": "Netherlands",
    "number": "9",
@@ -2051,6 +2078,7 @@
   {
    "slug": "lim-pisoth",
    "name": "Lim Pisoth",
+   "nameKm": "លឹម ពិសុទ្ធ",
    "position": "Forwards",
    "nationality": "Cambodia",
    "number": "17",
@@ -2174,6 +2202,7 @@
   {
    "slug": "chheng-meng",
    "name": "CHHENG MENG",
+   "nameKm": "ឆេង ម៉េង",
    "position": "Defenders",
    "nationality": "Cambodia",
    "number": "19",
@@ -2285,6 +2314,7 @@
   {
    "slug": "roque-silveira-dos-santos-cristian",
    "name": "ROQUE SILVEIRA DOS SANTOS CRISTIAN",
+   "nameKm": "រ៉ុហ្គេ ស៊ីលវ៉េរ៉ា ដូស សាន់តូស គ្រីស្ទៀន",
    "position": "Forwards",
    "nationality": "Brazil",
    "number": "21",
@@ -2396,6 +2426,7 @@
   {
    "slug": "rafael-andres-nieto-rondon",
    "name": "RAFAEL ANDRES NIETO RONDON",
+   "nameKm": null,
    "position": "Midfielders",
    "nationality": "Cambodia",
    "number": "70",
@@ -2519,6 +2550,7 @@
   {
    "slug": "hav-soknet",
    "name": "HAV SOKNET",
+   "nameKm": "ហាវ សុខនេត្រ",
    "position": "Forwards",
    "nationality": "Cambodia",
    "number": "77",

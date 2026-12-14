@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { TopBar } from '../../components/TopBar'
 import { Aura } from '../../components/Aura'
+import { useT } from '../../i18n/context'
 import { PlayerDetail } from './PlayerDetail'
 import {
   CLUB,
@@ -14,6 +15,7 @@ import { ClubHero } from './ClubHero'
 import { PlayerCard } from './PlayerCard'
 
 export function PlayerProfile() {
+  const t = useT()
   const [group, setGroup] = useState<string>('all')
   const [query, setQuery] = useState('')
   const [openIndex, setOpenIndex] = useState<number | null>(null)
@@ -47,8 +49,8 @@ export function PlayerProfile() {
     <div className="view view--scroll has-aura">
       <Aura motes={14} />
 
-      <TopBar title="Club & Players">
-        <div className="segmented" role="tablist" aria-label="Position">
+      <TopBar title={t('sq.title')}>
+        <div className="segmented" role="tablist" aria-label={t('sq.positionPicker')}>
           <button
             type="button"
             role="tab"
@@ -56,7 +58,7 @@ export function PlayerProfile() {
             className={`segmented__btn${group === 'all' ? ' is-active' : ''}`}
             onClick={() => setGroup('all')}
           >
-            All
+            {t('sq.all')}
             <span className="segmented__count">{SQUAD.length}</span>
           </button>
           {GROUP_ORDER.filter((g) => counts.has(g)).map((g) => (
@@ -81,22 +83,22 @@ export function PlayerProfile() {
         <input
           className="search"
           type="search"
-          placeholder="Search by name, position or shirt number"
+          placeholder={t('sq.searchPlaceholder')}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          aria-label="Search the squad"
+          aria-label={t('sq.searchLabel')}
         />
         <span className="squad-bar__count">
-          {visible.length} {visible.length === 1 ? 'player' : 'players'}
+          {visible.length} {t(visible.length === 1 ? 'sq.player' : 'sq.players')}
         </span>
         {/* The card numbers are this season's, not career — say which season. */}
         <span className="squad-bar__season">
-          Stats&nbsp;<b>{CURRENT_SEASON.label}</b>
+          {t('sq.stats')}&nbsp;<b>{CURRENT_SEASON.label}</b>
         </span>
       </div>
 
       {visible.length === 0 ? (
-        <p className="empty">No player matches “{query}”.</p>
+        <p className="empty">{t('sq.noMatch', { q: query })}</p>
       ) : (
         <div className="squad-grid">
           {visible.map((p, i) => (

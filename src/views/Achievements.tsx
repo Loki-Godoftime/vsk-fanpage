@@ -3,6 +3,7 @@ import { Aura } from '../components/Aura'
 import { TrophyIcon } from '../components/icons'
 import { CABINET, HONOURS, SOURCE_URL, TIMELINE } from '../data/honours'
 import club from '../data/generated/club.json'
+import { useLang } from '../i18n/context'
 
 const SUMMARY = [
   { label: 'Trophies won', value: HONOURS.length },
@@ -12,11 +13,12 @@ const SUMMARY = [
 ]
 
 export function Achievements() {
+  const { t, n } = useLang()
   return (
     <div className="view view--scroll has-aura">
       <Aura motes={10} stagger={1.4} />
 
-      <TopBar title="Achievements" nextLabel={`${HONOURS.length} trophies`} />
+      <TopBar title={t('ach.title')} nextLabel={t('ach.trophies', { n: HONOURS.length })} />
 
       {/* --- cabinet hero --- */}
       <section className="cabinet">
@@ -26,8 +28,8 @@ export function Achievements() {
         </div>
 
         <div className="cabinet__lede">
-          <span className="eyebrow">Trophy cabinet</span>
-          <h2>{club.name}</h2>
+          <span className="eyebrow">{t('home.cabinet')}</span>
+          <h2>{n(club.name, club.nameKm)}</h2>
           <p>
             Founded {club.founded} in {club.location}. Promoted as second-tier champions, then three
             straight national cups.
@@ -46,7 +48,7 @@ export function Achievements() {
 
       {/* --- one card per competition --- */}
       <section className="section">
-        <h3 className="section__head">By competition</h3>
+        <h3 className="section__head">{t('ach.byCompetition')}</h3>
 
         <div className="comp-grid">
           {CABINET.map((comp) => (
@@ -78,7 +80,7 @@ export function Achievements() {
 
       {/* --- year-by-year --- */}
       <section className="section">
-        <h3 className="section__head">Year by year</h3>
+        <h3 className="section__head">{t('ach.yearByYear')}</h3>
 
         <ol className="timeline">
           {TIMELINE.map((h, i) => (

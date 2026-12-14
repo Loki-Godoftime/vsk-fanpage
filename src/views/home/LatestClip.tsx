@@ -1,14 +1,16 @@
 import { PlayIcon } from '../../components/icons'
 import { CHANNEL as channel, LATEST_VIDEO as LATEST } from '../../data/videos'
+import { useT } from '../../i18n/context'
 import type { GoTo } from './shared'
 
 export function LatestClip({ go }: GoTo) {
+  const t = useT()
   return (
     <article className="card card--clip">
       <header className="card__head">
-        <h3>Latest from the channel</h3>
+        <h3>{t('home.latestClip')}</h3>
         <a className="link-btn" href={channel.subscribeUrl} target="_blank" rel="noreferrer">
-          Subscribe
+          {t('home.subscribe')}
         </a>
       </header>
 
@@ -29,7 +31,7 @@ export function LatestClip({ go }: GoTo) {
       </button>
 
       <p className="clip__meta">
-        {channel.subscribers} subscribers · {channel.videoCount} videos
+        {t('home.subsAndVideos', { s: channel.subscribers, v: channel.videoCount })}
       </p>
     </article>
   )

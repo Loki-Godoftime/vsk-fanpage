@@ -62,8 +62,24 @@
 
   --nav-h: 74px;
 
+  /*
+   * Two families, one job each.
+   *
+   * Kantumruy Pro is the body face; Kdam Thmor Pro is display-only and used
+   * for page and card titles. Kdam Thmor Pro has a single weight and tall,
+   * open Khmer letterforms that read well large and muddy small, which is why
+   * it is never applied to body copy.
+   *
+   * Both carry Latin as well as Khmer, so a mixed line — "Visakha FC ·
+   * វិសាខា" — renders in one typeface instead of breaking at the script
+   * boundary. That is why the Latin stack sits BEHIND them as a fallback
+   * rather than in front.
+   */
+  --font-body: 'Kantumruy Pro', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Kdam Thmor Pro', var(--font-body);
+
   color-scheme: dark;
-  font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-body);
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
 }
@@ -147,4 +163,25 @@ button {
     radial-gradient(70% 55% at 22% 8%, rgb(var(--accent-rgb) / var(--bloom-a)), transparent 70%),
     radial-gradient(55% 50% at 88% 92%, rgb(var(--accent-rgb) / var(--bloom-b)), transparent 70%);
   z-index: 0;
+}
+
+/*
+ * The display face, applied to titles only.
+ *
+ * Kdam Thmor Pro has a single weight and tall, open Khmer letterforms: it
+ * reads well at title sizes and turns muddy in a paragraph, which is why it
+ * is confined to this list rather than set on body.
+ *
+ * Headings carry no font-weight here on purpose — the face has one weight, so
+ * asking for 600 would make the browser synthesise a fake bold. `font-synthesis:
+ * none` (set in :root) suppresses that, and the heading would silently render
+ * lighter than intended in Khmer while staying bold in the Latin fallback.
+ */
+h1,
+h2,
+h3,
+.topbar__title,
+.section__head,
+.hero h1 {
+  font-family: var(--font-display);
 }

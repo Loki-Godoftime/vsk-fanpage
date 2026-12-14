@@ -1,7 +1,10 @@
+import { useLang } from '../../i18n/context'
 import { initials } from '../../lib/initials'
 import { currentSeasonRow, headlineStat, type Player } from '../../data/squad'
 
 export function PlayerCard({ player, index, onOpen }: { player: Player; index: number; onOpen: () => void }) {
+  const { n, pos } = useLang()
+  const displayName = n(player.name, player.nameKm)
   /*
    * This season only, not the career total — the card is a "how is he going
    * right now" read. A squad member with no row for the season has not played
@@ -16,7 +19,7 @@ export function PlayerCard({ player, index, onOpen }: { player: Player; index: n
       className="pcard"
       style={{ '--i': index } as React.CSSProperties}
       onClick={onOpen}
-      aria-label={`${player.name} — open profile`}
+      aria-label={displayName}
     >
       <span className="pcard__shine" aria-hidden="true" />
       <span className="pcard__num">{player.number || '—'}</span>
@@ -35,8 +38,8 @@ export function PlayerCard({ player, index, onOpen }: { player: Player; index: n
       </span>
 
       <span className="pcard__body">
-        <strong>{player.name}</strong>
-        <small>{player.detailPosition || player.position}</small>
+        <strong>{displayName}</strong>
+        <small>{pos(player.detailPosition || player.position)}</small>
       </span>
 
       {player.source === 'roster' ? (

@@ -1,0 +1,90 @@
+/*
+ * Khmer typography.
+ *
+ * Everything here is scoped to [data-lang='km'], set on <html> by LangProvider,
+ * so none of it touches the English build.
+ *
+ * ---------------------------------------------------------------------------
+ * 1. Khmer is never letter-spaced.
+ *
+ * Khmer stacks diacritics above and below the base consonant and hangs
+ * subscript consonants (coeng) beneath it. Those marks are positioned by the
+ * font relative to the glyph they belong to; adding tracking slides the base
+ * glyph out from under its own marks, and a mark ends up sitting over the
+ * neighbouring letter. It does not merely look loose — it misreads.
+ *
+ * The site has ~50 letter-spacing declarations, most on small uppercase
+ * labels, and nearly all of them out-specify a plain descendant selector. A
+ * blanket !important is the honest fix: the rule is absolute, so an escape
+ * hatch would only ever be a bug.
+ *
+ * 2. Clipping boxes need extra vertical room.
+ *
+ * Khmer's ascenders and descenders reach further than Latin's, so a box sized
+ * to Latin — a pill, a chip, a one-line badge — crops the marks off. Anything
+ * with a fixed height or tight padding gets more below.
+ */
+
+[data-lang='km'] * {
+  letter-spacing: normal !important;
+}
+
+/* Khmer needs more leading than the Latin defaults allow. */
+[data-lang='km'] body,
+[data-lang='km'] p,
+[data-lang='km'] li,
+[data-lang='km'] span,
+[data-lang='km'] a,
+[data-lang='km'] button {
+  line-height: 1.75;
+}
+
+[data-lang='km'] h1,
+[data-lang='km'] h2,
+[data-lang='km'] h3 {
+  line-height: 1.5;
+}
+
+/*
+ * Pills and chips: the glyphs are taller, so the same text needs a taller box.
+ * Height is released to auto where it was fixed, and the padding is split
+ * unevenly — more below, where the coeng hangs.
+ */
+/*
+ * The language switch is deliberately NOT in this list. It carries a Khmer
+ * label in BOTH languages, so it is sized for Khmer already — adding the
+ * Khmer-mode padding on top made it 41px beside a 28px theme toggle.
+ */
+[data-lang='km'] .nav-pill,
+[data-lang='km'] .topnav__club,
+[data-lang='km'] .chip,
+[data-lang='km'] .pill {
+  height: auto;
+  padding-top: 6px;
+  padding-bottom: 8px;
+}
+
+/* Section and card titles sit in Kdam Thmor Pro, which rides high. */
+[data-lang='km'] .card__head h3,
+[data-lang='km'] .topbar__title,
+[data-lang='km'] .section__head h2 {
+  padding-bottom: 2px;
+}
+
+/*
+ * Uppercase is meaningless in Khmer — the script has no case — and the
+ * transform is a no-op on the glyphs while still applying to any Latin word
+ * mixed into the same label. Dropped so a mixed line reads evenly.
+ */
+[data-lang='km'] .card__head h3,
+[data-lang='km'] .stat__label,
+[data-lang='km'] .leader__label {
+  text-transform: none;
+}
+
+/*
+ * Numbers stay Latin digits throughout. Khmer numerals (០-៩) are correct for
+ * prose, but every score, table column and countdown on this site is read as
+ * data and lines up in tabular-nums columns — switching the digits would break
+ * the alignment and make the table harder to scan, not easier.
+ */

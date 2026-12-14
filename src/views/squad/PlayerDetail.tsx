@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { Sparkline } from '../../components/Sparkline'
 import { ChevronLeft, ChevronRight } from '../../components/icons'
+import { useLang } from '../../i18n/context'
 import { initials } from '../../lib/initials'
 import { CLUB, isKeeper, seasonCount, type Player } from '../../data/squad'
 import { recentForm } from '../../data/form'
@@ -25,6 +26,7 @@ function nameLines(name: string): string[] {
 }
 
 export function PlayerDetail({ player, onClose, onPrev, onNext }: Props) {
+  const { t, n } = useLang()
   // Escape closes; arrows walk the squad without going back to the grid.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -50,13 +52,20 @@ export function PlayerDetail({ player, onClose, onPrev, onNext }: Props) {
 
   const keeper = isKeeper(player)
   const seasons = useMemo(() => seasonCount(player.career), [player.career])
-  const t = player.totals
-  const lines = nameLines(player.name)
+  const totals = player.totals
+  /*
+   * Khmer where CPL has it. `initials()` below deliberately stays on the
+   * English name: initials are a Latin convention, and the first glyph of a
+   * Khmer name is a consonant that may carry a vowel sign belonging to the
+   * rest of the syllable — slicing it off produces a fragment, not an initial.
+   */
+  const displayName = n(player.name, player.nameKm)
+  const lines = nameLines(displayName)
 
   // Headline stat is whatever the position is actually judged on.
   const primary = keeper
-    ? { value: t.cleanSheets, caption: ['Clean sheets', 'career'] }
-    : { value: t.goals, caption: ['Goals scored', 'career'] }
+    ? { value: totals.cleanSheets, caption: ['Clean sheets', 'career'] }
+    : { value: totals.goals, caption: ['Goals scored', 'career'] }
 
   // Appearances per season, oldest first — the source lists newest first.
   const trend = useMemo(
@@ -65,14 +74,14 @@ export function PlayerDetail({ player, onClose, onPrev, onNext }: Props) {
   )
 
   const tiles = [
-    { label: 'Appearances', value: t.appearances },
-    ...(keeper ? [] : [{ label: 'Assists', value: t.assists }]),
-    { label: 'Sub apps', value: t.subs },
-    { label: 'MVP', value: t.mvp },
+    { label: 'Appearances', value: totals.appearances },
+    ...(keeper ? [] : [{ label: 'Assists', value: totals.assists }]),
+    { label: 'Sub apps', value: totals.subs },
+    { label: 'MVP', value: totals.mvp },
   ]
 
   return (
-    <div className="pstage" role="dialog" aria-modal="true" aria-label={player.name}>
+    <div className="pstage" role="dialog" aria-modal="true" aria-label={displayName}>
       <button type="button" className="pstage__scrim" aria-label="Close" onClick={onClose} />
 
       <div className="pstage__panel">
@@ -98,7 +107,7 @@ export function PlayerDetail({ player, onClose, onPrev, onNext }: Props) {
               <span>Previous</span>
             </button>
             <button type="button" className="topbar__next" onClick={onNext}>
-              <span>Next player</span>
+              <span>{t('sq.nextPlayer')}</span>
               <span className="circle-btn circle-btn--sm">
                 <ChevronRight size={16} />
               </span>
@@ -191,8 +200,8 @@ export function PlayerDetail({ player, onClose, onPrev, onNext }: Props) {
                   </div>
 
                   <div className="card-row">
-                    <span className="card-chip card-chip--yellow">{t.yellow} yellow</span>
-                    <span className="card-chip card-chip--red">{t.red} red</span>
+                    <span className="card-chip card-chip--yellow">{totals.yellow} yellow</span>
+                    <span className="card-chip card-chip--red">{totals.red} red</span>
                   </div>
                 </>
               )}

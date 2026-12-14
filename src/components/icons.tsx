@@ -126,3 +126,39 @@ export function MoonIcon({ size = 18 }: IconProps) {
     </svg>
   )
 }
+
+/* ------------------------------------------------- match timeline icons */
+
+/**
+ * A ball. Deliberately a plain circle with two interior strokes rather than a
+ * drawn panel pattern: at 16px the detail of a real ball turns to mud, and the
+ * silhouette alone reads as "goal" beside a minute and a scorer.
+ */
+export function BallIcon({ size = 16 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <circle cx="12" cy="12" r="8.5" />
+      <path d="M12 6.4l3.4 2.5-1.3 4h-4.2l-1.3-4z" />
+      <path d="M12 3.5v2.9M5.1 10.2l2.8 1M18.9 10.2l-2.8 1M8.6 19.1l1.3-2.2M15.4 19.1l-1.3-2.2" />
+    </svg>
+  )
+}
+
+/** A booking. The fill is set by the caller's colour, not baked in. */
+export function CardIcon({ size = 16 }: IconProps) {
+  return (
+    <svg {...base(size)} fill="currentColor" stroke="none">
+      <rect x="7.5" y="4" width="9.5" height="13.5" rx="1.6" transform="rotate(-9 12 11)" />
+    </svg>
+  )
+}
+
+/** A substitution: one player off, one on. */
+export function SubIcon({ size = 16 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <path d="M6 8.5h9.5M12.5 5.2l3.2 3.3-3.2 3.3" />
+      <path d="M18 15.5H8.5M11.5 12.2l-3.2 3.3 3.2 3.3" />
+    </svg>
+  )
+}

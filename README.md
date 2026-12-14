@@ -27,6 +27,8 @@ Nothing is mocked — every figure on the site is scraped from a real source.
 | `npm run sync:club` | `src/data/generated/club.json` | cpl-cambodia.com, with the roster from Wikipedia |
 | `npm run sync:standings` | `src/data/generated/standings.json` | cpl-cambodia.com |
 | `npm run sync:videos` | `src/data/generated/videos.json`, `channel.json` | the club's YouTube channel |
+| `npm run sync:matches` | `src/data/generated/matches.json` | cpl-cambodia.com (per-match event timelines) |
+| `npm run sync:fonts` | `public/fonts/`, `src/styles/00-fonts.css` | Google Fonts (Kdam Thmor Pro, Kantumruy Pro) |
 
 `src/data/generated/` is output — re-running a sync overwrites it, so don't
 hand-edit. Hand-written data (`honours.ts`, and the Sofascore ratings snapshot

@@ -25,6 +25,9 @@ const CLUB_ID = 8
 
 const UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
+/** Khmer script block — used to tell a real translation from an untouched Latin name. */
+const KHMER = /[\u1780-\u17ff]/
+
 const AJAX = { 'user-agent': UA, 'x-requested-with': 'XMLHttpRequest', referer: `${ORIGIN}/results` }
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -228,7 +231,7 @@ async function wikipediaSquad() {
 
 /* ----------------------------------------------------------- club page */
 
-async function clubProfile() {
+async function clubProfile(km) {
   const html = await fetch(`${ORIGIN}/club/${CLUB_SLUG}`, { headers: { 'user-agent': UA } }).then((r) =>
     r.text(),
   )
@@ -247,6 +250,7 @@ async function clubProfile() {
       squad.push({
         slug,
         name: strip(name),
+        nameKm: km.players[slug] ?? null,
         position: strip(position),
         nationality: strip(nat),
         number: strip(number),
@@ -355,17 +359,126 @@ async function clubProfile() {
     ? `https://cpl.sgp1.cdn.digitaloceanspaces.com/logo/club/medium/${crestId}`
     : ''
 
+  // Positional lookup into the Khmer facts: same order, Khmer labels.
+  const order = [...html.matchAll(/<dt>([\s\S]*?)<\/dt>/g)].map((m) => strip(m[1]))
+  const kmFact = (label) => {
+    const i = order.findIndex((l) => l.toLowerCase() === label.toLowerCase())
+    const v = i >= 0 ? (km.facts[i] ?? '') : ''
+    return KHMER.test(v) ? v : ''
+  }
+
   return {
     name: 'Visakha FC',
+    nameKm: km.clubName,
     slug: CLUB_SLUG,
     founded: fact('Founded'),
     location: fact('Location'),
+    locationKm: kmFact('Location'),
     nickname: fact('Nickname'),
+    nicknameKm: kmFact('Nickname'),
     crest: crestUrl ? await download(crestUrl, CREST_DIR, 'visakha-fc-club') : '',
     url: `${ORIGIN}/club/${CLUB_SLUG}`,
     squadSource: WIKI_URL,
     squad: current,
   }
+}
+
+
+/* ------------------------------------------------------------ khmer pass */
+
+/**
+ * CPL renders the whole site in Khmer behind /lang/km, keyed to the same
+ * slugs. One extra page fetch gets Khmer player names and the club's own
+ * Khmer name and nickname.
+ *
+ * Players CPL has not transliterated come back in Latin — those are skipped
+ * rather than stored, so the app can fall back to the English name instead of
+ * printing the same string twice.
+ */
+/** One /lang/km session, shared by every Khmer pass below. */
+const kmCookie = await (async () => {
+  try {
+    const sw = await fetch(`${ORIGIN}/lang/km`, { headers: { 'user-agent': UA }, redirect: 'manual' })
+    return (sw.headers.getSetCookie?.() ?? []).map((c) => c.split(';')[0]).join('; ')
+  } catch {
+    return ''
+  }
+})()
+
+/**
+ * Khmer club names for UPCOMING fixtures, keyed by match id.
+ *
+ * Played matches get their Khmer names free: /ajax-get-results returns club
+ * objects carrying name_km in every language. /ajax-get-fixtures does NOT —
+ * it returns rendered HTML plus a pagination stub, with no club objects at
+ * all — so the only way to read an unplayed fixture's Khmer names is to ask
+ * for the same page again in Khmer and join on the match id.
+ *
+ * Joining on id rather than on the English club name is deliberate: a name
+ * join would be a heuristic that fails silently the first time CPL spells a
+ * club differently between two endpoints.
+ */
+async function khmerFixtureNames(seasonId) {
+  const out = new Map()
+  if (!kmCookie) return out
+
+  for (let page = 1; page <= 20; page++) {
+    let body
+    try {
+      const res = await fetch(
+        `${ORIGIN}/ajax-get-fixtures?season_id=${seasonId}&club_id=${CLUB_ID}&page=${page}`,
+        { headers: { ...AJAX, referer: `${ORIGIN}/fixtures`, cookie: kmCookie } },
+      )
+      if (!res.ok) break
+      body = await res.json()
+    } catch {
+      break
+    }
+
+    const html = body.html ?? ''
+    for (const row of html.matchAll(/<a href="[^"]*\/match\/(\d+)"[^>]*class="match-item[\s\S]*?<\/a>/g)) {
+      const teams = [...row[0].matchAll(/fx-name-full">([^<]*)</g)].map((m) => strip(m[1]))
+      if (teams.length >= 2) out.set(Number(row[1]), teams)
+    }
+
+    if (page >= (body.fixtures?.last_page ?? 1)) break
+  }
+  return out
+}
+
+async function khmerPass() {
+  const empty = { players: {}, clubName: '', facts: [] }
+  const cookie = kmCookie
+  if (!cookie) {
+    process.stdout.write('  ! khmer: no session cookie from /lang/km — skipping\n')
+    return empty
+  }
+
+  const res = await fetch(`${ORIGIN}/club/${CLUB_SLUG}`, { headers: { 'user-agent': UA, cookie } })
+  if (!res.ok) {
+    process.stdout.write(`  ! khmer: HTTP ${res.status} for the club page — skipping\n`)
+    return empty
+  }
+  const html = await res.text()
+
+  const players = {}
+  const cardRe =
+    /<a class="cd-card cd-player"\s+href="[^"]*\/player\/([^"]+)"[\s\S]*?cd-player-name">([^<]*)</g
+  for (const [, slug, name] of html.matchAll(cardRe)) {
+    const km = strip(name)
+    if (KHMER.test(km)) players[slug] = km
+  }
+
+  /*
+   * The facts list is <dt>label</dt><dd>value</dd>, and in Khmer the LABELS
+   * are Khmer too — so they cannot be looked up by English name. The order is
+   * identical in both languages, so they are read positionally instead.
+   */
+  const facts = [...html.matchAll(/<dt>[\s\S]*?<\/dt>\s*<dd>([\s\S]*?)<\/dd>/g)].map((m) =>
+    strip(m[1]),
+  )
+
+  return { players, clubName: strip(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? ''), facts }
 }
 
 /* -------------------------------------------------------------- matches */
@@ -437,8 +550,10 @@ async function fixturePages(seasonId) {
           week: week.replace(/^Week\s*/i, ''),
           kickOff: strip(chunk.match(/fx-pill[^>]*>([^<]*)/)?.[1] ?? ''),
           venue: strip(chunk.match(/fx-venue">(?:<i[^>]*><\/i>)?([^<]*)/)?.[1] ?? ''),
-          home: { name: strip(teams[0][1]), abbr: strip(teams[0][2]), logo: crests[0] ?? '' },
-          away: { name: strip(teams[1][1]), abbr: strip(teams[1][2]), logo: crests[1] ?? '' },
+          // nameKm is filled in later from the Khmer pass; the key exists here
+          // so every side has the same shape whichever endpoint produced it.
+          home: { name: strip(teams[0][1]), nameKm: '', abbr: strip(teams[0][2]), logo: crests[0] ?? '' },
+          away: { name: strip(teams[1][1]), nameKm: '', abbr: strip(teams[1][2]), logo: crests[1] ?? '' },
         })
       }
     }
@@ -468,6 +583,8 @@ function shapeMatch(raw) {
 
   const side = (club) => ({
     name: club?.name ?? '',
+    // The API ships name_km on every club regardless of the session language.
+    nameKm: club?.club?.name_km ?? '',
     abbr: club?.shortcut_name ?? '',
     logo: club?.club?.logo_m ?? club?.club?.logo_xs ?? '',
     isVisakha: /visakha/i.test(club?.name ?? ''),
@@ -509,10 +626,14 @@ mkdirSync(DATA_DIR, { recursive: true })
 mkdirSync(CREST_DIR, { recursive: true })
 mkdirSync(PLAYER_DIR, { recursive: true })
 
-const club = await clubProfile()
+const km = await khmerPass()
+const club = await clubProfile(km)
 writeFileSync(resolve(DATA_DIR, 'club.json'), `${JSON.stringify(club, null, 1)}\n`)
 process.stdout.write(
   `club: founded ${club.founded}, ${club.location}, "${club.nickname}" — ${club.squad.length} players\n`,
+)
+process.stdout.write(
+  `  khmer: ${Object.keys(km.players).length}/${club.squad.length} player names, club "${club.nameKm}"\n`,
 )
 
 const seasons = await seasonList()
@@ -521,6 +642,7 @@ const out = []
 for (const season of seasons) {
   const results = await resultPages(season.id)
   const fixtures = await fixturePages(season.id)
+  const kmFixtures = await khmerFixtureNames(season.id)
 
   const seen = new Set()
   const matches = [...results, ...fixtures]
@@ -528,6 +650,18 @@ for (const season of seasons) {
     .map(shapeMatch)
     // chronological; the view reverses results itself
     .sort((a, b) => a.date.localeCompare(b.date))
+
+  /*
+   * Fill in the Khmer names the fixtures endpoint could not supply. Played
+   * matches already carry theirs from the results API, so this only ever
+   * touches rows that came back empty.
+   */
+  for (const m of matches) {
+    const km = kmFixtures.get(m.id)
+    if (!km) continue
+    if (!m.home.nameKm) m.home.nameKm = KHMER.test(km[0]) ? km[0] : ''
+    if (!m.away.nameKm) m.away.nameKm = KHMER.test(km[1]) ? km[1] : ''
+  }
 
   // Localise every crest that appears, so match rows serve local art too.
   for (const m of matches) {

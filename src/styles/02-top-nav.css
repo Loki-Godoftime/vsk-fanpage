@@ -199,7 +199,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 13px 5px 6px;
+  padding: 5px 13px;
   border-radius: var(--r-pill);
   font-size: 11.5px;
   color: var(--muted);
@@ -222,9 +222,6 @@
   outline-offset: 3px;
 }
 
-.topnav__club img {
-  object-fit: contain;
-}
 
 /* --- theme toggle --- */
 
@@ -320,6 +317,72 @@
 
 @media (prefers-reduced-motion: reduce) {
   .nav-pill:active {
+    transform: none;
+  }
+}
+
+/*
+ * Language switch — sits beside the theme toggle.
+ *
+ * Both options are visible, each set in its own script, so the control names
+ * the choice without having to be read. The active one carries a raised plate
+ * rather than only a colour change, so it survives a colour-blind reader and
+ * a low-contrast screen.
+ */
+.lang-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  /* 2px, not 3: the switch has to sit at the same height as the theme toggle
+     beside it, and the Khmer option already needs a taller line box than the
+     Latin one. */
+  padding: 2px;
+  border: 1px solid rgb(var(--ink-rgb) / 0.12);
+  border-radius: var(--r-pill);
+  background: rgb(var(--ink-rgb) / 0.05);
+}
+
+.lang-switch__opt {
+  padding: 3px 11px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: rgb(var(--ink-rgb) / 0.6);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.16s ease,
+    color 0.16s ease;
+}
+
+.lang-switch__opt:hover {
+  color: rgb(var(--ink-rgb) / 0.92);
+}
+
+.lang-switch__opt.is-active {
+  background: rgb(var(--ink-rgb) / 0.13);
+  color: rgb(var(--ink-rgb) / 0.98);
+}
+
+.lang-switch__opt:focus-visible {
+  outline: 2px solid rgb(var(--accent-bright-rgb));
+  outline-offset: 2px;
+}
+
+.lang-switch__opt:active {
+  transform: translateY(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lang-switch__opt {
+    transition: none;
+  }
+
+  .lang-switch__opt:active {
     transform: none;
   }
 }

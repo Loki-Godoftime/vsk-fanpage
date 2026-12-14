@@ -25,6 +25,8 @@ export type CareerRow = {
 export type Player = {
   slug: string
   name: string
+  /** CPL's Khmer name; null for players it has not transliterated. */
+  nameKm: string | null
   position: string
   detailPosition: string
   nationality: string

@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { TopBar } from '../components/TopBar'
+import { useT } from '../i18n/context'
 import { PlayIcon } from '../components/icons'
 import { CHANNEL as channel, VIDEOS as ALL, embedUrl, thumbUrl, type Video } from '../data/videos'
 const PAGE = 24
@@ -30,6 +31,7 @@ function ChannelBar() {
 }
 
 export function LatestVideo() {
+  const t = useT()
   const [kind, setKind] = useState('All')
   const [query, setQuery] = useState('')
   const [shown, setShown] = useState(PAGE)
@@ -66,7 +68,7 @@ export function LatestVideo() {
 
   return (
     <div className="view view--scroll" ref={scroller}>
-      <TopBar title="Content" nextLabel={`${ALL.length} on the Videos tab`} />
+      <TopBar title={t('vid.title')} nextLabel={t('vid.onTab', { n: ALL.length })} />
 
       <ChannelBar />
 
@@ -96,7 +98,7 @@ export function LatestVideo() {
         />
       </div>
 
-      {!stage && <p className="empty">No videos match that search.</p>}
+      {!stage && <p className="empty">{t('vid.noMatch')}</p>}
 
       {stage && (
         <article className="feature">

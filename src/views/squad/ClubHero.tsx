@@ -1,7 +1,9 @@
 import { useMemo } from 'react'
 import { CLUB, SQUAD } from '../../data/squad'
+import { useLang } from '../../i18n/context'
 
 export function ClubHero() {
+  const { t, n } = useLang()
   const totals = useMemo(
     () =>
       SQUAD.reduce(
@@ -27,9 +29,9 @@ export function ClubHero() {
       <div className="club-hero__id">
         <img className="club-hero__crest" src={CLUB.crest} alt="" width="76" height="76" />
         <div>
-          <span className="eyebrow">Cambodian Premier League</span>
-          <h2>{CLUB.name}</h2>
-          <span className="club-hero__nick">“{CLUB.nickname}”</span>
+          <span className="eyebrow">{t('hero.league')}</span>
+          <h2>{n(CLUB.name, CLUB.nameKm)}</h2>
+          <span className="club-hero__nick">“{n(CLUB.nickname, CLUB.nicknameKm)}”</span>
           <br />
           <a className="club-hero__link" href={CLUB.url} target="_blank" rel="noreferrer">
             cpl-cambodia.com
@@ -39,29 +41,29 @@ export function ClubHero() {
 
       <dl className="club-hero__facts">
         <div>
-          <dt>Founded</dt>
+          <dt>{t('hero.founded')}</dt>
           <dd>{CLUB.founded}</dd>
         </div>
         <div>
-          <dt>Location</dt>
+          <dt>{t('club.location')}</dt>
           <dd>{CLUB.location}</dd>
         </div>
         <div>
-          <dt>Squad</dt>
+          <dt>{t('club.squad')}</dt>
           <dd>{SQUAD.length}</dd>
         </div>
         {avgAge && (
           <div>
-            <dt>Average age</dt>
+            <dt>{t('club.avgAge')}</dt>
             <dd>{avgAge}</dd>
           </div>
         )}
         <div>
-          <dt>Career apps</dt>
+          <dt>{t('club.careerApps')}</dt>
           <dd>{totals.apps.toLocaleString('en-US')}</dd>
         </div>
         <div>
-          <dt>Career goals</dt>
+          <dt>{t('club.careerGoals')}</dt>
           <dd>{totals.goals.toLocaleString('en-US')}</dd>
         </div>
       </dl>

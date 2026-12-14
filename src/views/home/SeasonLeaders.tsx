@@ -3,27 +3,29 @@ import { ChevronRight } from '../../components/icons'
 import { CURRENT_SEASON } from '../../data/form'
 import { SQUAD, currentSeasonRow, isKeeper, type Player } from '../../data/squad'
 import { initials } from '../../lib/initials'
+import { useLang } from '../../i18n/context'
+import type { StringKey } from '../../i18n/strings'
 import type { GoTo } from './shared'
 
 type Metric = {
   key: string
-  label: string
+  labelKey: StringKey
   /** Null for a player the metric does not apply to — keepers only, for clean sheets. */
   value: (p: Player) => number | null
 }
 
 const METRICS: Metric[] = [
-  { key: 'goals', label: 'Goals', value: (p) => currentSeasonRow(p)?.goals ?? 0 },
-  { key: 'assists', label: 'Assists', value: (p) => currentSeasonRow(p)?.assists ?? 0 },
-  { key: 'mvp', label: 'Player of the match', value: (p) => currentSeasonRow(p)?.mvp ?? 0 },
+  { key: 'goals', labelKey: 'stat.goals', value: (p) => currentSeasonRow(p)?.goals ?? 0 },
+  { key: 'assists', labelKey: 'stat.assists', value: (p) => currentSeasonRow(p)?.assists ?? 0 },
+  { key: 'mvp', labelKey: 'stat.motm', value: (p) => currentSeasonRow(p)?.mvp ?? 0 },
   {
     key: 'cleanSheets',
-    label: 'Clean sheets',
+    labelKey: 'stat.cleanSheets',
     value: (p) => (isKeeper(p) ? currentSeasonRow(p)?.cleanSheets ?? 0 : null),
   },
 ]
 
-type Leader = { key: string; label: string; player: Player; value: number }
+type Leader = { key: string; labelKey: StringKey; player: Player; value: number }
 
 /**
  * Who is leading the club this season, by metric.
@@ -34,6 +36,7 @@ type Leader = { key: string; label: string; player: Player; value: number }
  * card stays out of the grid rather than showing four empty rows.
  */
 export function SeasonLeaders({ go }: GoTo) {
+  const { t, n } = useLang()
   const leaders = useMemo<Leader[]>(() => {
     return METRICS.flatMap((metric) => {
       const ranked = SQUAD.map((p) => ({ p, v: metric.value(p) }))
@@ -42,7 +45,7 @@ export function SeasonLeaders({ go }: GoTo) {
         .sort((a, b) => b.v - a.v || (currentSeasonRow(a.p)?.apps ?? 0) - (currentSeasonRow(b.p)?.apps ?? 0))
 
       const top = ranked[0]
-      return top ? [{ key: metric.key, label: metric.label, player: top.p, value: top.v }] : []
+      return top ? [{ key: metric.key, labelKey: metric.labelKey, player: top.p, value: top.v }] : []
     })
   }, [])
 
@@ -54,11 +57,11 @@ export function SeasonLeaders({ go }: GoTo) {
     <article className="card">
       <header className="card__head">
         <div className="card__titles">
-          <h3>Leading this season</h3>
+          <h3>{t('home.leading')}</h3>
           <p className="card__sub">{CURRENT_SEASON.label}</p>
         </div>
         <button type="button" className="link-btn" onClick={() => go('profile')}>
-          Squad <ChevronRight size={14} />
+          {t('nav.squad')} <ChevronRight size={14} />
         </button>
       </header>
 
@@ -75,8 +78,8 @@ export function SeasonLeaders({ go }: GoTo) {
               </span>
 
               <span className="leader__text">
-                <small>{l.label}</small>
-                <strong>{l.player.name}</strong>
+                <small>{t(l.labelKey)}</small>
+                <strong>{n(l.player.name, l.player.nameKm)}</strong>
               </span>
 
               <span className="leader__meter" aria-hidden="true">

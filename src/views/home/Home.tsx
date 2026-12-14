@@ -4,6 +4,7 @@ import { SEASONS } from '../../data/form'
 import { CLUB as club } from '../../data/squad'
 import { CHANNEL as channel } from '../../data/videos'
 import type { TabId } from '../../navigation'
+import { useT } from '../../i18n/context'
 import { FacebookPage } from './FacebookPage'
 import { Hero } from './Hero'
 import { HonoursStrip } from './HonoursStrip'
@@ -17,6 +18,7 @@ import { SquadSpotlight } from './SquadSpotlight'
 /* ------------------------------------------------------------------ hero */
 
 export function Home({ go }: { go: (t: TabId) => void }) {
+  const t = useT()
   const played = SEASONS[0].matches.filter((m) => m.score).length
 
   return (
@@ -37,16 +39,17 @@ export function Home({ go }: { go: (t: TabId) => void }) {
       </div>
 
       <p className="source-note">
-        <BarsIcon size={13} /> {played} of {SEASONS[0].matches.length} matches played this season ·
-        standings, fixtures and squad from{' '}
+        <BarsIcon size={13} />{' '}
+        {t('home.playedCount', { p: played, m: SEASONS[0].matches.length })} ·{' '}
+        {t('home.sourcesFrom')}{' '}
         <a href={club.url} target="_blank" rel="noreferrer">
           cpl-cambodia.com
         </a>
-        , roster from{' '}
+        , {t('home.rosterFrom')}{' '}
         <a href={club.squadSource} target="_blank" rel="noreferrer">
           Wikipedia
         </a>
-        , video from{' '}
+        , {t('home.videoFrom')}{' '}
         <a href={channel.url} target="_blank" rel="noreferrer">
           YouTube
         </a>

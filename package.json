@@ -10,7 +10,9 @@
     "sync:videos": "node scripts/fetch-videos.mjs",
     "sync:standings": "node scripts/fetch-standings.mjs",
     "sync:club": "node scripts/fetch-club.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "sync:fonts": "node scripts/fetch-fonts.mjs",
+    "sync:matches": "node scripts/fetch-matches.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",

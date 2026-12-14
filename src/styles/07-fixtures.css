@@ -235,3 +235,36 @@
   height: 64px;
   object-fit: contain;
 }
+
+/*
+ * .mrow and the next-match CTA became <button>s when the match summary moved
+ * in-app — they used to be links out to CPL. A button carries its own font,
+ * border and alignment from the UA stylesheet, so those are reset here rather
+ * than in every rule above.
+ *
+ * They also need a visible focus ring: a link got one from the browser, a
+ * styled button with `border: 0` does not.
+ */
+button.mrow,
+button.btn-ghost {
+  width: 100%;
+  border: 0;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+button.btn-ghost {
+  width: auto;
+}
+
+button.mrow:focus-visible,
+button.btn-ghost:focus-visible {
+  outline: 2px solid rgb(var(--accent-bright-rgb));
+  outline-offset: 2px;
+}
+
+/* The row is interactive now, so it should lift like one. */
+button.mrow:active {
+  transform: translateY(1px);
+}

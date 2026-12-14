@@ -1,15 +1,13 @@
 import { outcome, recentForm } from '../../data/form'
 import { SOFA_CAPTURED, sofaForm } from '../../data/sofa'
 import type { Player } from '../../data/squad'
+import { useLang } from '../../i18n/context'
+import { formatLong } from '../../i18n/dates'
 
 const resultBand = (result: 'w' | 'd' | 'l') =>
   result === 'w' ? 'good' : result === 'd' ? 'mid' : 'bad'
 
-const captured = new Date(`${SOFA_CAPTURED}T00:00:00`).toLocaleDateString('en-GB', {
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-})
+// Module scope cannot know the language; computed per render instead.
 
 /**
  * The club's last five results, each carrying this player's match rating.
@@ -17,6 +15,8 @@ const captured = new Date(`${SOFA_CAPTURED}T00:00:00`).toLocaleDateString('en-GB
  * rating is joined on by date and shows N/A when there is none.
  */
 export function RecentFormPanel({ player }: { player: Player }) {
+  const { lang, t } = useLang()
+  const captured = formatLong(SOFA_CAPTURED, lang)
   const sofa = sofaForm(player.slug)
   const form = recentForm(5)
   const ratingByDate = new Map((sofa?.last5 ?? []).map((m) => [m.date, m.rating]))
@@ -30,7 +30,7 @@ export function RecentFormPanel({ player }: { player: Player }) {
         * it plainly instead, and drop the decorative icon.
         */}
       <header className="form-panel__head">
-        <h3>Last 5 matches</h3>
+        <h3>{t('sq.last5')}</h3>
         <p>
           {sofa
             ? 'The club’s result, and his rating for it'

@@ -2,82 +2,93 @@ import { useMemo, useState } from 'react'
 import { Countdown } from '../components/Countdown'
 import { TopBar } from '../components/TopBar'
 import { SEASONS, outcomeOf as outcome, type Match, type Side } from '../data/form'
+import { MatchDetail } from './MatchDetail'
+import { useLang } from '../i18n/context'
+import { formatDate } from '../i18n/dates'
 
 const MODES = [
-  { id: 'upcoming', label: 'Upcoming' },
-  { id: 'results', label: 'Results' },
+  { id: 'upcoming', labelKey: 'fx.upcoming' },
+  { id: 'results', labelKey: 'fx.results' },
 ] as const
 
 type Mode = (typeof MODES)[number]['id']
 
-const fmtDate = (iso: string) =>
-  new Date(`${iso}T00:00:00`).toLocaleDateString('en-GB', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
+const fmtDate = formatDate
 
 function TeamSide({ side, align }: { side: Side; align: 'home' | 'away' }) {
+  const { n } = useLang()
   return (
     <span className={`mrow__team mrow__team--${align}${side.isVisakha ? ' is-self' : ''}`}>
       {align === 'away' && <img src={side.logo} alt="" width="30" height="30" loading="lazy" />}
-      <span className="mrow__name">{side.name}</span>
+      <span className="mrow__name">{n(side.name, side.nameKm)}</span>
       <span className="mrow__abbr">{side.abbr}</span>
       {align === 'home' && <img src={side.logo} alt="" width="30" height="30" loading="lazy" />}
     </span>
   )
 }
 
-function MatchRow({ match }: { match: Match }) {
+function MatchRow({ match, onOpen }: { match: Match; onOpen: (m: Match) => void }) {
+  const { lang, t } = useLang()
   const result = outcome(match)
 
   return (
     <li>
-      <a className="mrow" href={match.url} target="_blank" rel="noreferrer">
+      {/*
+        * A button, not a link out: the summary lives in the app now. CPL is
+        * still one tap away from inside the summary itself.
+        */}
+      <button type="button" className="mrow" onClick={() => onOpen(match)}>
         <span className="mrow__when">
-          <span className="mrow__date">{fmtDate(match.date)}</span>
-          <span className="mrow__sub">{match.score ? 'Full time' : match.kickOff}</span>
+          <span className="mrow__date">{fmtDate(match.date, lang)}</span>
+          <span className="mrow__sub">{match.score ? t('ms.fullTime') : match.kickOff}</span>
         </span>
 
         <TeamSide side={match.home} align="home" />
 
         <span className={`mrow__pill${match.score ? ' is-score' : ''}`}>
-          {match.score ? `${match.score.home} : ${match.score.away}` : 'vs'}
+          {match.score ? `${match.score.home} : ${match.score.away}` : t('next.vs')}
         </span>
 
         <TeamSide side={match.away} align="away" />
 
         <span className="mrow__meta">
-          {match.week && <span className="chip">Week {match.week}</span>}
+          {match.week && (
+            <span className="chip">
+              {t('next.week')} {match.week}
+            </span>
+          )}
           <span className="mrow__venue">{match.venue}</span>
           {result && <span className={`form-dot form-dot--${result}`}>{result.toUpperCase()}</span>}
         </span>
-      </a>
+      </button>
     </li>
   )
 }
 
 /** Headline card for the very next match. */
-function NextMatch({ match }: { match: Match }) {
+function NextMatch({ match, onOpen }: { match: Match; onOpen: (m: Match) => void }) {
+  const { lang, t, n } = useLang()
   return (
     <article className="next-match">
-      <span className="eyebrow">Next match{match.week ? ` · Week ${match.week}` : ''}</span>
+      <span className="eyebrow">
+        {t('next.title')}
+        {match.week ? ` · ${t('next.week')} ${match.week}` : ''}
+      </span>
 
       <div className="next-match__teams">
         <div className="next-match__side">
           <img src={match.home.logo} alt="" width="64" height="64" />
-          <strong>{match.home.name}</strong>
+          <strong>{n(match.home.name, match.home.nameKm)}</strong>
         </div>
 
         <div className="next-match__kick">
           <span className="next-match__time">{match.kickOff}</span>
-          <span className="next-match__date">{fmtDate(match.date)}</span>
+          <span className="next-match__date">{fmtDate(match.date, lang)}</span>
         </div>
 
         <div className="next-match__side">
           <img src={match.away.logo} alt="" width="64" height="64" />
-          <strong>{match.away.name}</strong>
+          <strong>{n(match.away.name, match.away.nameKm)}</strong>
         </div>
       </div>
 
@@ -90,16 +101,18 @@ function NextMatch({ match }: { match: Match }) {
 
       <p className="next-match__venue">{match.venue}</p>
 
-      <a className="btn-ghost" href={match.url} target="_blank" rel="noreferrer">
-        Match details
-      </a>
+      <button type="button" className="btn-ghost" onClick={() => onOpen(match)}>
+        {t('next.details')}
+      </button>
     </article>
   )
 }
 
 export function Fixtures() {
+  const t = useLang().t
   const [mode, setMode] = useState<Mode>('upcoming')
   const [seasonId, setSeasonId] = useState(SEASONS[0].id)
+  const [open, setOpen] = useState<Match | null>(null)
 
   const season = SEASONS.find((s) => s.id === seasonId) ?? SEASONS[0]
 
@@ -123,8 +136,8 @@ export function Fixtures() {
 
   return (
     <div className="view view--scroll">
-      <TopBar title="Fixtures & Results" nextLabel={season.label}>
-        <div className="segmented" role="tablist" aria-label="Upcoming or results">
+      <TopBar title={t('fx.title')} nextLabel={season.label}>
+        <div className="segmented" role="tablist" aria-label={t('fx.upcoming')}>
           {MODES.map((m) => (
             <button
               key={m.id}
@@ -134,7 +147,7 @@ export function Fixtures() {
               className={`segmented__btn${mode === m.id ? ' is-active' : ''}`}
               onClick={() => setMode(m.id)}
             >
-              {m.label}
+              {t(m.labelKey)}
               <span className="segmented__count">
                 {m.id === 'upcoming' ? upcoming.length : results.length}
               </span>
@@ -144,7 +157,7 @@ export function Fixtures() {
       </TopBar>
 
       <div className="season-bar">
-        <div className="segmented" role="tablist" aria-label="Season">
+        <div className="segmented" role="tablist" aria-label={t('misc.seasonPicker')}>
           {SEASONS.map((s) => (
             <button
               key={s.id}
@@ -166,36 +179,38 @@ export function Fixtures() {
         )}
       </div>
 
-      {mode === 'upcoming' && next && <NextMatch match={next} />}
+      {mode === 'upcoming' && next && <NextMatch match={next} onOpen={setOpen} />}
 
       {list.length === 0 ? (
         <p className="empty">
           {mode === 'upcoming'
-            ? `No matches left to play in ${season.label}.`
-            : `No results recorded for ${season.label}.`}
+            ? t('fx.noneLeft', { s: season.label })
+            : t('fx.noResults', { s: season.label })}
         </p>
       ) : (
         <section className="section">
           <h3 className="section__head">
             {mode === 'upcoming'
-              ? `Then ${list.length - 1} more`
-              : `${results.length} matches · newest first`}
+              ? t('fx.thenMore', { n: list.length - 1 })
+              : t('fx.newestFirst', { n: results.length })}
           </h3>
           <ul className="fixture-list">
             {(mode === 'upcoming' ? list.slice(1) : list).map((match) => (
-              <MatchRow key={match.id} match={match} />
+              <MatchRow key={match.id} match={match} onOpen={setOpen} />
             ))}
           </ul>
         </section>
       )}
 
       <p className="source-note">
-        Fixtures and results from{' '}
+        {t('fx.sourceFrom')}{' '}
         <a href="https://www.cpl-cambodia.com/club/visakha-fc" target="_blank" rel="noreferrer">
           cpl-cambodia.com
         </a>{' '}
-        · refresh with <code>npm run sync:club</code>
+        · {t('tbl.refreshWith')} <code>npm run sync:club</code>
       </p>
+
+      {open && <MatchDetail match={open} onClose={() => setOpen(null)} />}
     </div>
   )
 }

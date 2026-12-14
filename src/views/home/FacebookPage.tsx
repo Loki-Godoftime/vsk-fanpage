@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronRight } from '../../components/icons'
 import { OFFICIAL, facebookEmbed } from '../../data/social'
+import { useT } from '../../i18n/context'
 
 /*
  * Tall enough to show actual posts rather than just a header and a Follow
@@ -19,6 +20,7 @@ const HEIGHT = 560
  * on resize is deliberate: the plugin has no API to re-lay-out in place.
  */
 export function FacebookPage() {
+  const t = useT()
   const hostRef = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(0)
 
@@ -38,11 +40,11 @@ export function FacebookPage() {
     <article className="card fbcard">
       <header className="card__head">
         <div className="card__titles">
-          <h3>Official Visakha page</h3>
+          <h3>{t('home.fbTitle')}</h3>
           <p className="card__sub">{OFFICIAL.name}</p>
         </div>
         <a className="link-btn" href={OFFICIAL.url} target="_blank" rel="noreferrer">
-          Follow <ChevronRight size={14} />
+          {t('home.follow')} <ChevronRight size={14} />
         </a>
       </header>
 

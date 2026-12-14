@@ -1,10 +1,12 @@
 import { isKeeper, seasonCount, type Player } from '../../data/squad'
+import { useT } from '../../i18n/context'
 
 /**
  * One row per competition, which is why a five-season player can show seven
  * rows — the subtitle says so, because the mismatch otherwise looks like a bug.
  */
 export function CareerTable({ player }: { player: Player }) {
+  const t = useT()
   const seasons = seasonCount(player.career)
   // Keepers get a clean-sheet column; outfielders would only ever show zeros.
   const keeper = isKeeper(player)
@@ -12,7 +14,7 @@ export function CareerTable({ player }: { player: Player }) {
   return (
     <section className="section">
       <header className="section__title">
-        <h3>Career record</h3>
+        <h3>{t('sq.career')}</h3>
         {player.career.length > 0 && (
           /*
            * This line earns its place: the table has more rows than the

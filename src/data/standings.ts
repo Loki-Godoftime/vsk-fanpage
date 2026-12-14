@@ -11,6 +11,8 @@ export type Row = {
   /** null on the divider rows the source emits between zones. */
   zone: 'championship' | 'relegation' | null
   name: string
+  /** CPL's Khmer name for the club; '' when it has none. */
+  nameKm: string
   abbr: string
   slug: string
   logo: string

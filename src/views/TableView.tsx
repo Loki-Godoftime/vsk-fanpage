@@ -1,16 +1,18 @@
 import { useState } from 'react'
 import { TopBar } from '../components/TopBar'
 import { HOME_SLUG, SEASONS } from '../data/standings'
+import { useLang } from '../i18n/context'
 
 
 export function TableView() {
+  const { lang, t, n } = useLang()
   const [seasonId, setSeasonId] = useState(SEASONS[0].id)
   const season = SEASONS.find((s) => s.id === seasonId) ?? SEASONS[0]
 
   return (
     <div className="view view--scroll">
-      <TopBar title="Table" nextLabel={`${season.rows.length} clubs`}>
-        <div className="segmented" role="tablist" aria-label="Season">
+      <TopBar title={t('tbl.title')} nextLabel={t('tbl.clubs', { n: season.rows.length })}>
+        <div className="segmented" role="tablist" aria-label={t('misc.seasonPicker')}>
           {SEASONS.map((s) => (
             <button
               key={s.id}
@@ -28,8 +30,12 @@ export function TableView() {
 
       <div className="panel table-panel">
         <header className="table-panel__head">
-          <h2>{season.name}</h2>
-          <span>{season.rows.length} clubs</span>
+          {/* season.name arrives from CPL in English only ("Cambodian Premier
+              League 2026/27"); in Khmer it is composed from the translated
+              league name and the season label, which carries the same two
+              pieces of information. */}
+          <h2>{lang === 'km' ? `${t('hero.league')} ${season.label}` : season.name}</h2>
+          <span>{t('tbl.clubs', { n: season.rows.length })}</span>
         </header>
 
         <div className="table-scroll">
@@ -37,19 +43,19 @@ export function TableView() {
             <thead>
               <tr>
                 <th className="col-pos">#</th>
-                <th className="col-team">Club</th>
-                <th title="Played">P</th>
-                <th title="Won">W</th>
-                <th title="Drawn">D</th>
-                <th title="Lost">L</th>
-                <th title="Goals for">GF</th>
-                <th title="Goals against">GA</th>
-                <th title="Goal difference">GD</th>
-                <th className="col-pts" title="Points">
+                <th className="col-team">{t('tbl.club')}</th>
+                <th title={t('tbl.played')}>P</th>
+                <th title={t('tbl.won')}>W</th>
+                <th title={t('tbl.drawn')}>D</th>
+                <th title={t('tbl.lost')}>L</th>
+                <th title={t('tbl.gf')}>GF</th>
+                <th title={t('tbl.ga')}>GA</th>
+                <th title={t('tbl.gd')}>GD</th>
+                <th className="col-pts" title={t('tbl.points')}>
                   Pts
                 </th>
-                <th className="col-form" title="Last five matches">
-                  Form
+                <th className="col-form" title={t('tbl.last5')}>
+                  {t('tbl.form')}
                 </th>
               </tr>
             </thead>
@@ -62,7 +68,7 @@ export function TableView() {
                   <td className="col-team">
                     <div className="team-cell">
                       <img className="team-cell__logo" src={row.logo} alt="" loading="lazy" width="26" height="26" />
-                      <span className="team-cell__name">{row.name}</span>
+                      <span className="team-cell__name">{n(row.name, row.nameKm)}</span>
                       <span className="team-cell__abbr">{row.abbr}</span>
                     </div>
                   </td>
@@ -92,21 +98,26 @@ export function TableView() {
 
         <footer className="legend">
           <span>
-            <i className="legend__swatch legend__swatch--championship" /> Top 6: Championship round
+            <i className="legend__swatch legend__swatch--championship" /> {t('tbl.top6')}
           </span>
           <span>
-            <i className="legend__swatch legend__swatch--relegation" /> Relegation
+            <i className="legend__swatch legend__swatch--relegation" /> {t('tbl.relegation')}
           </span>
-          <span className="legend__key">P Played · W Won · D Drawn · L Lost · GD Goal difference · Pts Points</span>
+          {/* The column letters stay Latin in both languages: CPL's own Khmer
+              table uses them, and they key back to the <th> abbreviations. */}
+          <span className="legend__key">
+            P {t('tbl.played')} · W {t('tbl.won')} · D {t('tbl.drawn')} · L {t('tbl.lost')} · GD{' '}
+            {t('tbl.gd')} · Pts {t('tbl.points')}
+          </span>
         </footer>
       </div>
 
       <p className="source-note">
-        Live standings from{' '}
+        {t('tbl.liveFrom')}{' '}
         <a href="https://www.cpl-cambodia.com/standing" target="_blank" rel="noreferrer">
           cpl-cambodia.com
         </a>{' '}
-        · refresh with <code>npm run sync:standings</code>
+        · {t('tbl.refreshWith')} <code>npm run sync:standings</code>
       </p>
     </div>
   )
