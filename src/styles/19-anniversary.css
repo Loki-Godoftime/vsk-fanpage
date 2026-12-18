@@ -1,0 +1,484 @@
+/*
+ * The anniversary hero — the club's 10th-anniversary photograph, with the
+ * year count in gold and the fireworks brought to life on top of it.
+ *
+ * Loaded last so it can override 14-light-theme.css (this panel stays a night
+ * photo in both themes) and 17-khmer.css (the tracked-out wordmark needs its
+ * centring correction undone when the letter-spacing goes away).
+ */
+
+/* --------------------------------------------------------------- stage */
+
+/*
+ * A night photograph cannot flip to a day one, so this panel opts out of the
+ * theme the way the player photos do — the scrim tokens darken in BOTH themes
+ * for the same reason.
+ *
+ * Re-declaring --ink-rgb alone is not enough. --muted and friends are
+ * computed on :root, so children inherit an already-resolved white; the
+ * derived tokens have to be restated here or light mode would hand this
+ * panel near-black body text on a near-black sky.
+ */
+.hero--anniv {
+  --ink-rgb: 255 255 255;
+  --plate-rgb: 10 8 14;
+  --panel: rgb(255 255 255 / 0.045);
+  --panel-strong: rgb(255 255 255 / 0.075);
+  --line: rgb(255 255 255 / 0.09);
+  --line-bright: rgb(150 148 255 / 0.42);
+  --text: #f5f2f8;
+  --muted: rgb(255 255 255 / 0.68);
+  --faint: rgb(255 255 255 / 0.52);
+  --gold: #f5c451;
+  --gold-rgb: 245 196 81;
+  --accent-bright: #8a88ff;
+  --good: #4ade80;
+  --good-rgb: 74 222 128;
+  --mid: #fbbf24;
+  --mid-rgb: 251 191 36;
+  --bad: #f87171;
+  --bad-rgb: 248 113 113;
+
+  /*
+   * Content is pinned to the bottom so the stadium stays in open frame: the
+   * gold mark takes the sky, the middle is left alone, and the club line and
+   * rank card sit over the foreground where the photo is already dark.
+   */
+  align-items: flex-end;
+  min-height: 540px;
+  padding-top: 30px;
+  color: var(--text);
+  background: #06050e;
+}
+
+/*
+ * The photograph, at its own aspect ratio rather than as a `cover`
+ * background. See AnniversaryFireworks.tsx: the animated bursts are placed in
+ * percentages that have to land on the bursts already painted in the picture,
+ * and `cover` crops differently at every width, which slides them off.
+ *
+ * Sized to the picture, the stage overflows the hero instead of cropping the
+ * image, and the hero's own `overflow: hidden` trims it.
+ */
+.anniv-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 1532 / 672;
+  z-index: 1;
+  pointer-events: none;
+  background: url('/brand/anniversary-night.jpg') 0 0 / 100% 100% no-repeat;
+  /* melts the bottom of the frame into the hero's own black */
+  mask-image: linear-gradient(to bottom, #000 72%, transparent);
+}
+
+/*
+ * Two scrims, not one. The top keeps the gold mark off a bright burst; the
+ * bottom is what makes body text legible over a lit stadium. A single flat
+ * overlay heavy enough to do both would grey the photo out.
+ */
+.hero--anniv::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(3 2 8 / 0.5) 0%, transparent 32%),
+    linear-gradient(0deg, rgb(3 2 8 / 0.9) 0%, rgb(3 2 8 / 0.72) 18%, rgb(3 2 8 / 0.34) 38%, transparent 58%);
+}
+
+.hero--anniv .hero__id {
+  position: relative;
+  z-index: 3;
+}
+
+.hero--anniv .hero__rank {
+  z-index: 3;
+  background: rgb(4 3 10 / 0.58);
+  backdrop-filter: blur(10px);
+}
+
+/* The sweep in 13-home.css reads as a searchlight here, so it stays. */
+.hero--anniv::after {
+  z-index: 3;
+}
+
+/* ------------------------------------------------------------ fireworks */
+
+.fw {
+  position: absolute;
+  width: 0;
+  height: 0;
+  /* The burst opens, then the whole shell sags — cheap, convincing gravity. */
+  animation: fw-fall var(--dur) linear var(--delay) infinite;
+}
+
+.fw--gold {
+  color: #ffd98a;
+}
+.fw--white {
+  color: #eaf0ff;
+}
+.fw--pink {
+  color: #ffb6d9;
+}
+
+@keyframes fw-fall {
+  0%,
+  12% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(16px);
+  }
+}
+
+.fw__bloom {
+  position: absolute;
+  left: -55px;
+  top: -55px;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: radial-gradient(circle, currentColor 0%, transparent 62%);
+  opacity: 0;
+  animation: fw-bloom var(--dur) ease-out var(--delay) infinite;
+}
+
+@keyframes fw-bloom {
+  0%,
+  4% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  10% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+  46% {
+    opacity: 0.09;
+    transform: scale(1);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.1);
+  }
+}
+
+.fw__flash {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0;
+  animation: fw-flash var(--dur) ease-out var(--delay) infinite;
+}
+
+@keyframes fw-flash {
+  0%,
+  3% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  7% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  18%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+/*
+ * Each spark is laid out so its own centre sits exactly on the burst point:
+ * 2.5px wide at left:-1.25px, 18px tall at top:-9px. That makes the default
+ * transform-origin the burst point too, so `rotate() translateY()` throws it
+ * straight outwards with no origin fiddling — and because the spark's long
+ * axis is already Y, it points the way it travels.
+ */
+.fw__spark {
+  position: absolute;
+  left: -1.25px;
+  top: -9px;
+  width: 2.5px;
+  height: 18px;
+  border-radius: 2px;
+  /* bright head, tail dissolving back towards the burst point */
+  background: linear-gradient(180deg, currentColor 0%, currentColor 22%, transparent 100%);
+  box-shadow: 0 0 7px currentColor;
+  opacity: 0;
+  animation: fw-spark var(--dur) cubic-bezier(0.08, 0.66, 0.26, 1) calc(var(--delay) + var(--sd))
+    infinite;
+}
+
+@keyframes fw-spark {
+  0% {
+    transform: rotate(var(--a)) translateY(0) scaleY(0.18);
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  16% {
+    transform: rotate(var(--a)) translateY(calc(var(--r) * -0.5)) scaleY(1);
+  }
+  52% {
+    transform: rotate(var(--a)) translateY(calc(var(--r) * -1)) scaleY(0.78);
+    opacity: 0.9;
+  }
+  /* the tail shrinks towards the head as it dies, so it burns out rather
+     than simply fading as a full-length streak */
+  84%,
+  100% {
+    transform: rotate(var(--a)) translateY(calc(var(--r) * -1.1)) scaleY(0.3);
+    opacity: 0;
+  }
+}
+
+/* --------------------------------------------------------- the gold mark */
+
+/*
+ * The mark takes its own row at the top of the hero's existing flex wrap and
+ * centres on the stage, which is where the stadium sits in the photo — the
+ * two firework clusters then bracket it, as they do in the artwork.
+ */
+.anniv {
+  position: relative;
+  z-index: 4;
+  flex: 1 1 100%;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  text-align: center;
+  margin-bottom: auto;
+}
+
+/*
+ * A soft hollow behind the mark. Fireworks are bright and move, and gold on
+ * a passing white spark loses its edges; this darkens just enough under the
+ * lettering to keep it solid without reading as a box.
+ */
+.anniv::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: 125%;
+  height: 148%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgb(3 2 8 / 0.52), transparent);
+  pointer-events: none;
+}
+
+.anniv__num {
+  position: relative;
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: clamp(78px, 16.5vw, 196px);
+  line-height: 0.9;
+  letter-spacing: -0.045em;
+  /*
+   * text-shadow takes no part in layout, so the extrusion hung over the
+   * wordmark below it. Reserving its depth as padding puts the lockup back in
+   * proportion, and in `em` it holds at every clamp size.
+   */
+  padding-bottom: 0.2em;
+}
+
+/*
+ * The extrusion. A separate copy of the numerals sitting behind the face,
+ * because text-shadow paints over a background-clipped fill and would flood
+ * the glyph interiors on the real one.
+ *
+ * Steps are in `em`, not px, so the depth stays in proportion as the clamp
+ * resizes the mark between a phone and a desktop.
+ */
+.anniv__depth {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  color: #b2831f;
+  text-shadow:
+    0 0.011em 0 #9e731a,
+    0 0.022em 0 #936b18,
+    0 0.033em 0 #896316,
+    0 0.044em 0 #7e5b14,
+    0 0.055em 0 #745312,
+    0 0.066em 0 #6a4b10,
+    0 0.077em 0 #5f440d,
+    0 0.088em 0 #553c0b,
+    0 0.099em 0 #4b3409,
+    0 0.110em 0 #402c07,
+    0 0.121em 0 #362405,
+    0 0.132em 0 #2b1c03,
+    0 0.143em 0 #211401,
+    0 0.17em 0.22em rgb(0 0 0 / 0.78);
+  user-select: none;
+}
+
+.anniv__face {
+  position: relative;
+  display: block;
+  /*
+   * Sparkler light, approximated: a vertical gold ramp clipped to the glyphs,
+   * oversized to 260% so sliding it is a sheen travelling down the numerals
+   * rather than the whole thing changing colour.
+   */
+  background: linear-gradient(177deg, #fffaf0 2%, #ffe9a8 24%, var(--gold) 46%, #c88d1a 68%, #ffe3a0 92%);
+  background-size: 100% 260%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: anniv-sheen 6s ease-in-out infinite;
+}
+
+@keyframes anniv-sheen {
+  0%,
+  100% {
+    background-position: 50% 0%;
+  }
+  50% {
+    background-position: 50% 100%;
+  }
+}
+
+.anniv__num sup {
+  font-size: 0.32em;
+  vertical-align: super;
+  margin-left: 0.03em;
+  letter-spacing: 0;
+}
+
+.anniv__word {
+  font-family: var(--font-display);
+  font-size: clamp(16px, 3.3vw, 38px);
+  padding-bottom: 0.42em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  letter-spacing: 0.3em;
+  /*
+   * Letter-spacing adds its gap AFTER the last letter too, which drags a
+   * centred line half a gap to the left. Matching indent puts it back.
+   */
+  text-indent: 0.3em;
+  color: #f7d98f;
+  text-shadow:
+    0 0.050em 0 #77540f,
+    0 0.100em 0 #64460c,
+    0 0.150em 0 #503809,
+    0 0.200em 0 #3d2a06,
+    0 0.250em 0 #2a1c03,
+    0 0.3em 0.4em rgb(0 0 0 / 0.7);
+}
+
+.anniv__span {
+  margin-top: 0.2em;
+  font-size: clamp(10px, 1.1vw, 13px);
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  /* this line lands on the lit stands, so it needs more than a soft glow */
+  color: rgb(var(--gold-rgb) / 0.88);
+  font-variant-numeric: tabular-nums;
+  text-shadow:
+    0 1px 2px rgb(0 0 0 / 0.95),
+    0 2px 10px rgb(0 0 0 / 0.9);
+}
+
+/*
+ * The mark is English in BOTH languages (see Hero.tsx), so the Khmer
+ * stylesheet must not reach it. 17-khmer.css strips letter-spacing from
+ * every element with `!important` and re-leads every `span` — correct for
+ * Khmer script, wrong for a Latin lockup that is tracked out on purpose.
+ * These win on specificity.
+ */
+[data-lang='km'] .anniv__num {
+  letter-spacing: -0.045em !important;
+  line-height: 0.9;
+}
+
+[data-lang='km'] .anniv__word {
+  letter-spacing: 0.3em !important;
+  line-height: 1.1;
+}
+
+[data-lang='km'] .anniv__span {
+  letter-spacing: 0.34em !important;
+  line-height: normal;
+}
+
+/* --------------------------------------------------------------- phones */
+
+@media (max-width: 620px) {
+  .hero--anniv {
+    min-height: 0;
+  }
+
+  /*
+   * Phone-width, the picture at full width is a 150px letterbox — too small
+   * to find the stadium in. Widening the stage past the hero zooms into the
+   * middle of the frame WITHOUT breaking the burst alignment, because the
+   * bursts are positioned against the stage, not against the hero.
+   */
+  .anniv-stage {
+    width: 190%;
+    left: -45%;
+  }
+
+  /*
+   * A phone has no room to put the club line clear of the lit stands: the
+   * mark alone is most of the frame. Rather than chase the geometry — the
+   * mark scales on `vw` and the stage on the hero's width, so they never
+   * stay in step — the scrim simply reaches further up and harder. The
+   * stadium still reads through it; the text stops fighting it.
+   */
+  .hero--anniv::before {
+    background:
+      linear-gradient(180deg, rgb(3 2 8 / 0.45) 0%, transparent 26%),
+      linear-gradient(
+        0deg,
+        rgb(3 2 8 / 0.96) 0%,
+        rgb(3 2 8 / 0.9) 28%,
+        rgb(3 2 8 / 0.62) 46%,
+        rgb(3 2 8 / 0.2) 62%,
+        transparent 74%
+      );
+  }
+
+  /* a little breathing room so the lockup is not sitting on the club name */
+  .anniv {
+    padding-bottom: 16%;
+  }
+
+  .anniv__word {
+    letter-spacing: 0.22em;
+    text-indent: 0.22em;
+  }
+
+}
+
+/* -------------------------------------------------------- reduced motion */
+
+/*
+ * Fireworks are the one thing here with no still version worth keeping — a
+ * burst frozen mid-flight reads as debris — so they go entirely. The photo
+ * underneath has its own fireworks already, so nothing is actually lost.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .fw {
+    display: none;
+  }
+
+  .anniv__num {
+    animation: none;
+  }
+}

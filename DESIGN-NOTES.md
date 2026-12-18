@@ -849,3 +849,85 @@ They used to be links out to CPL. Since they open an in-app screen they are
 `<button>`s, which meant resetting the font, border and alignment a link got
 for free — and adding a focus ring, which a styled `border: 0` button does not
 get at all.
+
+## The anniversary hero
+
+Visakha was founded in 2016, so 2026/27 is its tenth season and the club has
+been running a 10th-anniversary campaign. The home page opens on a version of
+that: a night sky over a lit stadium, fireworks, and the year count in gold.
+
+### The number is derived, not written
+
+`Hero.tsx` reads the founding year off the club record and the season's first
+year off its label, and subtracts. No "10" appears anywhere in the source. The
+point is not cleverness — it is that the banner cannot go stale while saying
+something confident.
+
+It shows **only on fifth years**. A panel this loud is a campaign, not
+furniture; without the gate the page would quietly start announcing an "11th
+anniversary" next August and look like nobody was watching. Next season the
+hero silently returns to its ordinary self and nothing needs editing.
+
+### It is a photograph, so it ignores the theme
+
+A night sky cannot flip to a day sky. The panel opts out of light mode the same
+way the player photos do — the scrim tokens were already built to darken in
+*both* themes for exactly this reason.
+
+Re-declaring `--ink-rgb` alone was not enough, and the reason is worth keeping.
+`--muted` is declared on `:root` as `rgb(var(--ink-rgb) / 0.62)`, and custom
+properties resolve where they are **declared**, not where they are used. By the
+time a child reads `--muted` it has already been flattened to a literal colour
+using the root's ink. Overriding ink lower down changes nothing. Every derived
+token has to be restated on the panel, or light mode hands it near-black text
+on a near-black sky.
+
+### Fireworks: the hard part was not the animation
+
+Each burst is sixteen sparks laid out so their own centres sit exactly on the
+burst point, which makes the default `transform-origin` the burst point too —
+so `rotate(var(--a)) translateY(var(--r))` throws them outward with no origin
+fiddling, and since a spark's long axis is already Y, it points the way it
+travels.
+
+Two attempts failed before it looked right, both for the same underlying
+reason — evenly distributed values look designed, not exploded:
+
+1. **Uniform radius** drew a cartwheel. Every spark reached the same distance
+   at the same moment.
+2. **Radius varying smoothly with angle** drew the same ring, off-centre. The
+   variation has to *scatter*, not sweep. Stepping 4/11 of the way round a
+   cycle per spark puts a long throw next to a short one; the short throws also
+   fill the hollow middle that a ring leaves behind.
+
+Gravity is the cheapest trick here: the sparks do not arc individually, the
+whole burst shell sags 16px after it opens. At this size nobody can tell.
+
+### What a still frame has to survive
+
+`prefers-reduced-motion` drops the fireworks **entirely** rather than freezing
+them — a burst stopped mid-flight reads as debris, not a firework. The sky, the
+city and the gold mark all hold up without movement, so everything else just
+loses its animation and stays.
+
+### Two typography details
+
+The wordmark is tracked out to `0.42em`, and letter-spacing adds its gap after
+the *last* letter too, which drags a centred line half a gap left. A matching
+`text-indent` puts it back.
+
+That correction then has to be undone for Khmer. `17-khmer.css` strips
+letter-spacing from Khmer wholesale — correctly — but it cannot know about an
+indent that existed only to compensate for it, so the Khmer wordmark would sit
+half a gap right of centre. `19-anniversary.css` loads after it and zeroes the
+indent. This is the second time the Khmer rule has needed a follow-up at the
+call site rather than a change to the rule itself; it is the right trade, but
+it is a pattern worth noticing.
+
+### The crowding that only shows up on a phone
+
+At full width the four bursts sit clear of the lettering. At 375px two of them
+land directly on the wordmark. Moving them would only crowd something else, so
+the inner pair is dropped below 620px — two fireworks on a phone still read as
+fireworks. The gold mark also carries a soft radial hollow behind it at all
+sizes, because gold on a passing white spark loses its edges.
