@@ -853,8 +853,9 @@ get at all.
 ## The anniversary hero
 
 Visakha was founded in 2016, so 2026/27 is its tenth season and the club has
-been running a 10th-anniversary campaign. The home page opens on a version of
-that: a night sky over a lit stadium, fireworks, and the year count in gold.
+been running a 10th-anniversary campaign. The home page opens on it: the
+club's own night photograph of the stadium, the year count in gold, and the
+fireworks in the picture brought to life.
 
 ### The number is derived, not written
 
@@ -868,25 +869,97 @@ furniture; without the gate the page would quietly start announcing an "11th
 anniversary" next August and look like nobody was watching. Next season the
 hero silently returns to its ordinary self and nothing needs editing.
 
+### The stage is sized to the picture, not to the hero
+
+The obvious way to hang a photo behind a hero is `background-size: cover` on
+the panel. That was the first attempt and it was wrong, for a reason worth
+writing down.
+
+The animated bursts have to land on the bursts *already painted in the
+photograph* — that is the whole effect, still fireworks appearing to fire. So
+their positions are percentages of the picture. `cover` crops, and it crops
+differently at every width, so those percentages slide off their targets: on a
+946px hero the bursts sat about 40px outward from the painted ones, and on a
+phone the crop was severe enough to bury the content in the middle of the
+stadium.
+
+So `.anniv-stage` carries the photo itself at the photo's own aspect ratio
+(`aspect-ratio: 1532 / 672`, `background-size: 100% 100%` — no crop is
+possible). A percentage now means the same point in the picture at every
+width, and the hero's existing `overflow: hidden` trims whatever hangs out.
+
+On a phone that same property is what makes the zoom safe: the stage is set to
+`width: 190%; left: -45%`, which enlarges the picture to find the stadium in
+it **without** disturbing a single burst position, because the bursts are
+positioned against the stage rather than against the hero.
+
 ### It is a photograph, so it ignores the theme
 
-A night sky cannot flip to a day sky. The panel opts out of light mode the same
-way the player photos do — the scrim tokens were already built to darken in
-*both* themes for exactly this reason.
+A night photo cannot flip to a day one. The panel opts out of light mode the
+same way the player photos do — the scrim tokens were already built to darken
+in *both* themes for exactly this reason.
 
-Re-declaring `--ink-rgb` alone was not enough, and the reason is worth keeping.
-`--muted` is declared on `:root` as `rgb(var(--ink-rgb) / 0.62)`, and custom
-properties resolve where they are **declared**, not where they are used. By the
-time a child reads `--muted` it has already been flattened to a literal colour
-using the root's ink. Overriding ink lower down changes nothing. Every derived
-token has to be restated on the panel, or light mode hands it near-black text
-on a near-black sky.
+Re-declaring `--ink-rgb` alone was not enough, and the reason is worth
+keeping. `--muted` is declared on `:root` as `rgb(var(--ink-rgb) / 0.62)`, and
+custom properties resolve where they are **declared**, not where they are
+used. By the time a child reads `--muted` it has already been flattened to a
+literal colour using the root's ink. Overriding ink lower down changes
+nothing. Every derived token has to be restated on the panel, or light mode
+hands it near-black text on a near-black sky.
+
+### Two scrims, not one
+
+The top one keeps the gold mark off a bright burst; the bottom one is what
+makes body text legible over a lit stadium. A single flat overlay heavy enough
+to do both greys the photograph out.
+
+On phones the bottom scrim reaches further up and harder, and that is a
+deliberate retreat. There is no room on a 375px screen to put the club line
+clear of the lit stands: the mark alone is most of the frame. Chasing it with
+geometry does not work either — the mark scales on `vw` and the stage on the
+hero's width, so the two never stay in step across the breakpoint range. A
+stronger scrim is width-independent and always correct.
+
+### The mark is a logo, so it does not translate
+
+"10th Anniversary" stays English on the Khmer site. It is the club's campaign
+lockup — the same artwork on the shirts and the stand — so it is treated as a
+logo rather than as a sentence, and the element carries `lang="en"` to say so.
+
+That has a consequence the Khmer stylesheet cannot anticipate.
+`17-khmer.css` strips letter-spacing from every element with `!important` and
+re-leads every `span`, both correct for Khmer script and both wrong for a
+Latin lockup that is tracked out on purpose. `19-anniversary.css` loads after
+it and restates tracking and line-height for the three parts of the mark.
+
+The line-height restatement is the one that actually bit. The first version
+said `line-height: inherit`, which inherited straight back into
+`[data-lang='km'] body { line-height: 1.75 }` — so on the Khmer page the
+wordmark dropped a visible gap below the numeral while every measurement
+looked fine in isolation. The override has to name the number.
+
+### 3D numerals need two copies of the text
+
+The face of the numeral is a gradient clipped to the glyphs
+(`background-clip: text` with `color: transparent`). CSS paints in the order
+background → text-shadow → text, which means a text-shadow on that same
+element lands **on top of** the clipped gradient and floods the glyph
+interiors. There is no stacking trick that fixes it.
+
+So the numeral is rendered twice: a depth copy behind carrying a thirteen-layer
+shadow ramp, and the gradient face in front. The depth copy is `aria-hidden`
+so screen readers hear "10th" once.
+
+The extrusion steps are in `em`, not px, so the depth stays in proportion as
+the clamp resizes the mark between a phone and a desktop. The matching
+`padding-bottom: 0.2em` on the numeral exists because **text-shadow takes no
+part in layout** — without it the extrusion hung over the wordmark below.
 
 ### Fireworks: the hard part was not the animation
 
-Each burst is sixteen sparks laid out so their own centres sit exactly on the
-burst point, which makes the default `transform-origin` the burst point too —
-so `rotate(var(--a)) translateY(var(--r))` throws them outward with no origin
+Each burst is sparks laid out so their own centres sit exactly on the burst
+point, which makes the default `transform-origin` the burst point too — so
+`rotate(var(--a)) translateY(var(--r))` throws them outward with no origin
 fiddling, and since a spark's long axis is already Y, it points the way it
 travels.
 
@@ -897,37 +970,15 @@ reason — evenly distributed values look designed, not exploded:
    at the same moment.
 2. **Radius varying smoothly with angle** drew the same ring, off-centre. The
    variation has to *scatter*, not sweep. Stepping 4/11 of the way round a
-   cycle per spark puts a long throw next to a short one; the short throws also
-   fill the hollow middle that a ring leaves behind.
+   cycle per spark puts a long throw next to a short one; the short throws
+   also fill the hollow middle that a ring leaves behind.
 
 Gravity is the cheapest trick here: the sparks do not arc individually, the
 whole burst shell sags 16px after it opens. At this size nobody can tell.
 
 ### What a still frame has to survive
 
-`prefers-reduced-motion` drops the fireworks **entirely** rather than freezing
-them — a burst stopped mid-flight reads as debris, not a firework. The sky, the
-city and the gold mark all hold up without movement, so everything else just
-loses its animation and stays.
-
-### Two typography details
-
-The wordmark is tracked out to `0.42em`, and letter-spacing adds its gap after
-the *last* letter too, which drags a centred line half a gap left. A matching
-`text-indent` puts it back.
-
-That correction then has to be undone for Khmer. `17-khmer.css` strips
-letter-spacing from Khmer wholesale — correctly — but it cannot know about an
-indent that existed only to compensate for it, so the Khmer wordmark would sit
-half a gap right of centre. `19-anniversary.css` loads after it and zeroes the
-indent. This is the second time the Khmer rule has needed a follow-up at the
-call site rather than a change to the rule itself; it is the right trade, but
-it is a pattern worth noticing.
-
-### The crowding that only shows up on a phone
-
-At full width the four bursts sit clear of the lettering. At 375px two of them
-land directly on the wordmark. Moving them would only crowd something else, so
-the inner pair is dropped below 620px — two fireworks on a phone still read as
-fireworks. The gold mark also carries a soft radial hollow behind it at all
-sizes, because gold on a passing white spark loses its edges.
+`prefers-reduced-motion` drops the animated bursts **entirely** rather than
+freezing them — a burst stopped mid-flight reads as debris. Nothing is
+actually lost: the photograph underneath has its own fireworks in it already,
+which is the whole premise of where the animated ones were placed.
