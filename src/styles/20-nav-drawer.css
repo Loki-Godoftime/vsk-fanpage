@@ -279,17 +279,46 @@
  * The page scrolls in `.view--scroll`, not on the body, so a body lock would
  * do nothing. TopNav flags the root and the real scroller is frozen here.
  *
+ * `.pstage__panel` is the second scroller and it is easy to miss: the match
+ * summary and the player detail are full-screen overlays that scroll inside
+ * themselves, so `.view--scroll` is not what moves behind a drawer opened on
+ * those screens. That combination is now prevented a step earlier — the rule
+ * below takes the bar out of reach while an overlay is up, so the drawer
+ * cannot be opened from one — which makes this line a fallback rather than
+ * the fix. It is kept because it is one selector, because that earlier rule
+ * leans on `:has()`, and because the combination becomes reachable again the
+ * moment anyone lets the bar show over a stage.
+ *
  * Nested inside the breakpoint on purpose. TopNav also drops the flag when
- * the viewport grows past it, but that path is a `matchMedia` change event —
- * one listener, and if it ever fails to fire the page is left permanently
- * unscrollable with no visible drawer to explain why. Scoping the rule makes
- * the lock physically unable to outlive the drawer: above 680px there is no
- * declaration to strand.
+ * the viewport grows past it, but that path is a resize listener — if it ever
+ * fails to fire the page is left permanently unscrollable with no visible
+ * drawer to explain why. Scoping the rule makes the lock physically unable to
+ * outlive the drawer: above 680px there is no declaration to strand.
  */
 @media (max-width: 680px) {
-  [data-nav-open] .view--scroll {
+  [data-nav-open] .view--scroll,
+  [data-nav-open] .pstage__panel {
     overflow: hidden;
   }
+}
+
+/*
+ * A `.pstage` overlay (match summary, player detail) covers the whole viewport
+ * at a higher z-index than the bar, so the bar is painted over — but painted
+ * over is not gone. Every control in it stayed in the tab order underneath,
+ * the hamburger included, so a keyboard or screen-reader user on a match
+ * summary could reach and trigger a menu button that is not on screen.
+ *
+ * `visibility: hidden` is the point rather than `opacity` or `pointer-events`:
+ * it is the one that also takes the subtree out of the tab order. `:has()`
+ * keeps this with the overlay that causes it instead of making both stage
+ * components tell the bar when they open.
+ *
+ * This predates the drawer — the pill rail, language switch and theme toggle
+ * were all reachable under an overlay the same way.
+ */
+.app:has(.pstage) .topnav {
+  visibility: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {

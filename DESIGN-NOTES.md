@@ -1060,6 +1060,43 @@ burger on close, the drawer is `inert` and `visibility: hidden` when shut, and
 above 680px it is `display: none` with the pill rail back. Khmer labels do not
 clip.
 
+### What the match summary screen turned up
+
+Checking the drawer over a match summary found two things, and the one that
+looked alarming was fine.
+
+Picking a destination from the drawer while a match is open does the right
+thing already: the overlay closes, the drawer closes, and the chosen view is
+underneath. (A drawer that rendered blank there was a screenshot caught
+mid-animation, not a bug — the rows were present at full opacity a frame
+later.)
+
+The real finding was that `.pstage` — the match summary and the player detail
+— covers the viewport at a higher z-index than the bar, and *painted over is
+not gone*. Every control in the bar stayed in the tab order underneath it. A
+pointer could not reach them, so this never showed up by clicking; a keyboard
+or screen-reader user on a match summary could tab to a hamburger that was not
+on screen and open a menu over the match. That predates the drawer — the pill
+rail, the language switch and the theme toggle were all reachable the same
+way; the drawer just added a seventh control to the pile.
+
+The fix is `.app:has(.pstage) .topnav { visibility: hidden }`.
+`visibility: hidden` rather than `opacity: 0` or `pointer-events: none`
+because it is the one that also removes the subtree from the tab order, and
+`:has()` rather than a flag so the rule lives with the overlay that causes it
+instead of making both stage components tell the bar when they open. The
+overlay already covers the bar completely at every width, so nothing is lost
+visually.
+
+That fix also closed the second finding before it could matter. The scroll
+lock only froze `.view--scroll`, but these overlays scroll inside
+`.pstage__panel`, so a match timeline kept scrolling behind an open drawer.
+Both scrollers are locked now, though with the bar out of reach on those
+screens the drawer can no longer be opened there at all — so that line is a
+fallback, not the fix. It is kept deliberately: it is one selector, the rule
+above leans on `:has()`, and the combination comes back the moment anyone lets
+the bar show over a stage.
+
 ## Sofascore can be refreshed after all — just not from node
 
 The ratings file used to carry a note saying it could not be synced, because
