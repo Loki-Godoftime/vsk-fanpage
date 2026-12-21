@@ -31,12 +31,20 @@ Nothing is mocked — every figure on the site is scraped from a real source.
 | `npm run sync:fonts` | `public/fonts/`, `src/styles/00-fonts.css` | Google Fonts (Kdam Thmor Pro, Kantumruy Pro) |
 
 `src/data/generated/` is output — re-running a sync overwrites it, so don't
-hand-edit. Hand-written data (`honours.ts`, and the Sofascore ratings snapshot
-in `sofascore.json`) sits one level up where a sync cannot eat it.
+hand-edit. `honours.ts` is hand-written and sits one level up, where no sync
+can eat it.
 
-One caveat worth knowing: **`sofascore.json` cannot be synced.** Sofascore
-refuses server-side requests, so it was gathered by hand and the UI prints its
-capture date. See `DESIGN-NOTES.md`.
+One caveat worth knowing: **`sofascore.json` has no sync script, but it is not
+unsyncable.** Sofascore answers a server-side request — curl, node, `fetch`
+from a script — with `403`, which is why `npm run sync:club` cannot touch it.
+Its own JSON API answers `200` to a page running on the site's own origin, so
+the file is refreshed by running the harvest in a browser on sofascore.com and
+writing the result here. The UI prints the capture date either way. The file's
+own `_comment` describes the shape and the two filters that matter; see
+`DESIGN-NOTES.md` for the longer version.
+
+Note that it lives in `src/data/generated/` despite being refreshed by hand,
+so a future `sync:` script writing that directory wholesale would delete it.
 
 ## Reading the code
 

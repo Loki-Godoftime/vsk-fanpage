@@ -281,10 +281,13 @@
      "name": "Royal Cambodian Armed Forces FC",
      "nameKm": "កងយោធពលខេមរភូមិន្ទ",
      "abbr": "RCA",
-     "logo": "/crests/rca-1785471414.png",
+     "logo": "/crests/rca-1687428553.png",
      "isVisakha": false
     },
-    "score": null,
+    "score": {
+     "home": 10,
+     "away": 2
+    },
     "url": "https://www.cpl-cambodia.com/match/977"
    },
    {

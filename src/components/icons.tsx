@@ -162,3 +162,11 @@ export function SubIcon({ size = 16 }: IconProps) {
     </svg>
   )
 }
+
+export function CloseIcon({ size = 20 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  )
+}

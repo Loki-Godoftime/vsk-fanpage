@@ -24,6 +24,9 @@ export const STRINGS = {
   'nav.fixtures': { en: 'Fixtures & Results', km: 'កាលវិភាគ និងលទ្ធផល' },
   'nav.squad': { en: 'Squad', km: 'កីឡាករ' },
   'nav.achievements': { en: 'Achievements', km: 'ពានរង្វាន់' },
+  'nav.menu': { en: 'Menu', km: 'ម៉ឺនុយ' },
+  'nav.openMenu': { en: 'Open menu', km: 'បើកម៉ឺនុយ' },
+  'nav.closeMenu': { en: 'Close menu', km: 'បិទម៉ឺនុយ' },
 
   // --- shell ------------------------------------------------------------
   'shell.tagline': { en: 'Fan webpage', km: 'គេហទំព័រអ្នកគាំទ្រ' },

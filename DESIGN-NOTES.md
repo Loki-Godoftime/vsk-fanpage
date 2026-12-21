@@ -982,3 +982,116 @@ whole burst shell sags 16px after it opens. At this size nobody can tell.
 freezing them — a burst stopped mid-flight reads as debris. Nothing is
 actually lost: the photograph underneath has its own fireworks in it already,
 which is the whole premise of where the animated ones were placed.
+
+## The hero fitted differently in each language
+
+The anniversary panel is a photograph with a fixed composition: the lockup
+belongs over the stands, and the painted fireworks have to sit under the
+animated ones. Switching EN → KM broke that. The hero grew from 540px to
+710px, the photo stayed 416px tall, and the bottom 294px of the panel was flat
+black. Same picture, two different crops of it.
+
+Two things were wrong, and only one of them was the obvious one.
+
+The stage was sized from the panel's **width** — `width: 100%` plus
+`aspect-ratio`, which fixes the photo's shape but lets its height fall wherever
+the ratio puts it. Any panel taller than that is padding. Sizing from
+**height** instead (`height: 100%`, `width: auto`, `min-width: 100%`, still
+with `aspect-ratio`) fills a panel of any height and overflows sideways, which
+is the harmless direction: the interesting part of the photo is horizontally
+centred. That closed the 294px gap to 0.
+
+But the panel should not have been 710px in the first place, and the cause was
+the Khmer stylesheet reaching into English text. `17-khmer.css` sets
+`[data-lang='km'] span { line-height: 1.75 }` to stop Khmer diacritics
+clipping. The anniversary numeral is `.anniv__num`, which was pinned — but the
+numeral is rendered **twice**, as `.anniv__depth` and `.anniv__face` (see the
+section above), and those two are `<span>`s. The selector caught them. The
+mark was 186px tall in English and **329px** in Khmer, and the panel grew to
+fit it.
+
+Pinning all three — the wrapper and both inner copies — leaves 27px between
+the two languages, down from 170px, which is the Khmer body text around the
+mark doing what it should. Measured after:
+
+```
+en: { heroH: 540, numH: 186, stageW: 1231, gap: 0 }
+km: { heroH: 567, numH: 186, stageW: 1292, gap: 0 }
+```
+
+This is the third bug of exactly this shape in this file — letter-spacing,
+then `line-height: inherit`, now this. The lesson each time: a `[data-lang=km]
+<tag>` selector reaches every element of that tag inside the language, and
+"this element is English" is not something the element can declare. Anything
+that must stay English needs an explicit counter-rule naming it, and when a
+component renders the same text more than once, every copy needs naming.
+
+## The mobile drawer, and where `position: fixed` stops being fixed
+
+Below 680px the six-tab pill rail does not fit, so it becomes a hamburger and
+a slide-in drawer. The interesting part was not the animation.
+
+The drawer was first written as a child of `<header class="topnav">`, which is
+where its state and its button live. It rendered as a 73px sliver — a
+full-height panel clipped to exactly the height of the bar. `.topnav` carries
+`backdrop-filter: blur(18px)`, and **a filtered element becomes the containing
+block for `position: fixed` descendants**. Inside the header, `fixed` meant
+"fixed to the bar". The fix is structural: `TopNav` returns a fragment, and
+the drawer is a sibling of the header rather than a child, out where `.app`
+has no filter and `fixed` means the viewport again. `transform` and `filter`
+do the same thing; a backdrop blur on a sticky bar is a common way to acquire
+this bug without touching the overlay at all.
+
+The scroll lock has a second, independent guard. The page scrolls in
+`.view--scroll`, not on the body, so the lock is `[data-nav-open] .view--scroll
+{ overflow: hidden }`. Growing the viewport past the breakpoint hides the
+drawer in CSS but does not close it in React, so the flag — and the lock —
+could outlive the visible drawer, leaving the page unscrollable with nothing
+on screen to explain why. `TopNav` does drop the flag on `resize` (its first
+version watched a `matchMedia` change event, which did not fire under test;
+`resize` does). But the rule is also scoped inside `@media (max-width: 680px)`,
+so above the breakpoint there is no declaration left to strand. Belt and
+braces, deliberately: the JS path is the tidy one, the CSS path is the one
+that cannot fail.
+
+Verified: full-height panel, scrim and Escape both close, picking a tab
+navigates and closes, focus moves to the close button on open and back to the
+burger on close, the drawer is `inert` and `visibility: hidden` when shut, and
+above 680px it is `display: none` with the pill rail back. Khmer labels do not
+clip.
+
+## Sofascore can be refreshed after all — just not from node
+
+The ratings file used to carry a note saying it could not be synced, because
+Sofascore refuses server-side requests. The first half of that is true:
+`api.sofascore.com` answers curl, node and any `fetch` from a script with a
+flat `403`.
+
+The second half was not. The same endpoints answer `200` to a page running on
+the site's own origin. So the file is refreshed by opening sofascore.com in a
+browser and running the harvest there — `/api/v1/player/{id}/events/last/0`
+for the fixture list, then `/api/v1/event/{eventId}/player/{playerId}/statistics`
+per match for the rating and minutes. There is still no `npm run sync:` for
+it, and there cannot be one that runs in node, but "gathered by hand" was
+overstating it.
+
+Two filters matter, and both were learned by getting them wrong:
+
+- **Only matches where Visakha is one of the two teams.** A player's event
+  feed also carries national-team games. The venue and result columns here are
+  written from Visakha's point of view, so a Cambodia vs Hong Kong fixture
+  came out as a loss "away to Hong Kong" — meaningless in a club form table.
+- **Sofascore merges duplicate player records.** Five of the 21 stored IDs
+  404ed on `/events` while still resolving on `/player/{id}` with the right
+  name and club, which makes the breakage look like a network error rather
+  than a stale ID. The canonical IDs come from
+  `/api/v1/team/291651/players`; that is the list to trust when an ID stops
+  working.
+
+Opponent names are Sofascore's own and differ from CPL's in places — it still
+calls Royal Cambodian Armed Forces "Tiffy Army FC". Left as the source has
+them, since the file is a snapshot of that source.
+
+The file lives in `src/data/generated/` even though no script generates it,
+which is a trap worth remembering: a future sync that writes that directory
+wholesale would delete it.

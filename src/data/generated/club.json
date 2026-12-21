@@ -25,7 +25,7 @@
    "dateOfBirth": "01 Aug 1997",
    "age": "29",
    "totals": {
-    "appearances": 75,
+    "appearances": 76,
     "cleanSheets": 15,
     "goals": 0,
     "assists": 0,
@@ -38,7 +38,7 @@
     {
      "season": "Cambodian Premier League 2026/27",
      "club": "VSK",
-     "apps": 10,
+     "apps": 11,
      "cleanSheets": 2,
      "goals": 0,
      "assists": 0,
@@ -377,9 +377,9 @@
    "dateOfBirth": "25 Feb 1996",
    "age": "30",
    "totals": {
-    "appearances": 10,
+    "appearances": 11,
     "cleanSheets": 0,
-    "goals": 1,
+    "goals": 2,
     "assists": 0,
     "subs": 0,
     "mvp": 0,
@@ -390,9 +390,9 @@
     {
      "season": "Cambodian Premier League 2026/27",
      "club": "VSK",
-     "apps": 9,
+     "apps": 10,
      "cleanSheets": 0,
-     "goals": 1,
+     "goals": 2,
      "assists": 0,
      "subs": 0,
      "mvp": 0,
@@ -929,7 +929,7 @@
    "dateOfBirth": "09 Oct 2002",
    "age": "24",
    "totals": {
-    "appearances": 77,
+    "appearances": 78,
     "cleanSheets": 0,
     "goals": 15,
     "assists": 7,
@@ -942,7 +942,7 @@
     {
      "season": "Cambodian Premier League 2026/27",
      "club": "VSK",
-     "apps": 10,
+     "apps": 11,
      "cleanSheets": 0,
      "goals": 0,
      "assists": 1,
@@ -1041,7 +1041,7 @@
    "dateOfBirth": "29 Jul 2000",
    "age": "26",
    "totals": {
-    "appearances": 98,
+    "appearances": 99,
     "cleanSheets": 0,
     "goals": 17,
     "assists": 23,
@@ -1054,7 +1054,7 @@
     {
      "season": "Cambodian Premier League 2026/27",
      "club": "VSK",
-     "apps": 10,
+     "apps": 11,
      "cleanSheets": 0,
      "goals": 1,
      "assists": 0,
@@ -1205,9 +1205,9 @@
    "dateOfBirth": "06 Mar 2000",
    "age": "26",
    "totals": {
-    "appearances": 10,
+    "appearances": 11,
     "cleanSheets": 0,
-    "goals": 3,
+    "goals": 7,
     "assists": 1,
     "subs": 0,
     "mvp": 0,
@@ -1218,9 +1218,9 @@
     {
      "season": "Cambodian Premier League 2026/27",
      "club": "VSK",
-     "apps": 9,
+     "apps": 10,
      "cleanSheets": 0,
-     "goals": 3,
+     "goals": 7,
      "assists": 1,
      "subs": 0,
      "mvp": 0,
@@ -1257,7 +1257,7 @@
    "dateOfBirth": "15 Jun 1998",
    "age": "28",
    "totals": {
-    "appearances": 81,
+    "appearances": 82,
     "cleanSheets": 0,
     "goals": 4,
     "assists": 5,
@@ -1270,7 +1270,7 @@
     {
      "season": "Cambodian Premier League 2026/27",
      "club": "VSK",
-     "apps": 9,
+     "apps": 10,
      "cleanSheets": 0,
      "goals": 0,
      "assists": 0,
@@ -1369,7 +1369,7 @@
    "dateOfBirth": "23 Aug 2001",
    "age": "25",
    "totals": {
-    "appearances": 10,
+    "appearances": 11,
     "cleanSheets": 0,
     "goals": 3,
     "assists": 5,
@@ -1382,7 +1382,7 @@
     {
      "season": "Cambodian Premier League 2026/27",
      "club": "VSK",
-     "apps": 9,
+     "apps": 10,
      "cleanSheets": 0,
      "goals": 3,
      "assists": 5,
@@ -1749,7 +1749,7 @@
    "dateOfBirth": "06 Dec 2004",
    "age": "22",
    "totals": {
-    "appearances": 74,
+    "appearances": 75,
     "cleanSheets": 0,
     "goals": 4,
     "assists": 2,
@@ -1762,7 +1762,7 @@
     {
      "season": "Cambodian Premier League 2026/27",
      "club": "VSK",
-     "apps": 10,
+     "apps": 11,
      "cleanSheets": 0,
      "goals": 0,
      "assists": 0,
@@ -1985,9 +1985,9 @@
    "dateOfBirth": "16 Jun 1996",
    "age": "30",
    "totals": {
-    "appearances": 11,
+    "appearances": 12,
     "cleanSheets": 0,
-    "goals": 8,
+    "goals": 10,
     "assists": 3,
     "subs": 0,
     "mvp": 2,
@@ -1998,9 +1998,9 @@
     {
      "season": "Cambodian Premier League 2026/27",
      "club": "VSK",
-     "apps": 10,
+     "apps": 11,
      "cleanSheets": 0,
-     "goals": 8,
+     "goals": 10,
      "assists": 3,
      "subs": 0,
      "mvp": 2,
@@ -2037,7 +2037,7 @@
    "dateOfBirth": "17 Mar 1998",
    "age": "28",
    "totals": {
-    "appearances": 5,
+    "appearances": 6,
     "cleanSheets": 0,
     "goals": 3,
     "assists": 3,
@@ -2050,7 +2050,7 @@
     {
      "season": "Cambodian Premier League 2026/27",
      "club": "VSK",
-     "apps": 5,
+     "apps": 6,
      "cleanSheets": 0,
      "goals": 3,
      "assists": 3,
@@ -2091,7 +2091,7 @@
    "totals": {
     "appearances": 106,
     "cleanSheets": 0,
-    "goals": 33,
+    "goals": 35,
     "assists": 18,
     "subs": 21,
     "mvp": 7,
@@ -2104,7 +2104,7 @@
      "club": "VSK",
      "apps": 3,
      "cleanSheets": 0,
-     "goals": 0,
+     "goals": 2,
      "assists": 0,
      "subs": 3,
      "mvp": 0,
@@ -2213,7 +2213,7 @@
    "dateOfBirth": "27 Feb 1997",
    "age": "29",
    "totals": {
-    "appearances": 83,
+    "appearances": 84,
     "cleanSheets": 0,
     "goals": 3,
     "assists": 4,
@@ -2226,7 +2226,7 @@
     {
      "season": "Cambodian Premier League 2026/27",
      "club": "VSK",
-     "apps": 10,
+     "apps": 11,
      "cleanSheets": 0,
      "goals": 0,
      "assists": 1,
@@ -2563,7 +2563,7 @@
    "totals": {
     "appearances": 72,
     "cleanSheets": 0,
-    "goals": 21,
+    "goals": 22,
     "assists": 13,
     "subs": 35,
     "mvp": 6,
@@ -2576,7 +2576,7 @@
      "club": "VSK",
      "apps": 7,
      "cleanSheets": 0,
-     "goals": 2,
+     "goals": 3,
      "assists": 0,
      "subs": 7,
      "mvp": 0,
@@ -2662,6 +2662,32 @@
     "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nando_Welter_-_Kuching_x_Penang_2024_09.jpg",
     "changes": "cropped"
    },
+   "dateOfBirth": "",
+   "age": "",
+   "totals": {
+    "appearances": 0,
+    "cleanSheets": 0,
+    "goals": 0,
+    "assists": 0,
+    "subs": 0,
+    "mvp": 0,
+    "yellow": 0,
+    "red": 0
+   },
+   "career": [],
+   "url": "https://en.wikipedia.org/wiki/Visakha_FC",
+   "source": "roster",
+   "armband": ""
+  },
+  {
+   "slug": "aly-ndom",
+   "name": "ALY NDOM",
+   "position": "Midfielders",
+   "detailPosition": "Midfielder",
+   "nationality": "France",
+   "number": "45",
+   "photo": "",
+   "photoCredit": null,
    "dateOfBirth": "",
    "age": "",
    "totals": {

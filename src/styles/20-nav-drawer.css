@@ -1,0 +1,305 @@
+/*
+ * Mobile navigation: a hamburger in the bar and a drawer off the side.
+ *
+ * Below 680px the pill rail had already given up its labels and become an
+ * icon strip that scrolled sideways — six destinations behind a gesture with
+ * no affordance, where the only thing telling you a section existed was a
+ * fade at the edge. The drawer shows all six at once, with their names.
+ *
+ * Loaded last so these rules sit after 11-responsive.css, which is what hides
+ * the labels and shrinks the pills.
+ */
+
+/* ------------------------------------------------------------- hamburger */
+
+/* Off above the breakpoint; the rail is the navigation there. */
+.nav-burger {
+  display: none;
+  flex: 0 0 auto;
+  padding: 9px;
+  margin-left: -4px;
+  border-radius: var(--r-sm);
+  color: var(--text);
+  background: transparent;
+  cursor: pointer;
+}
+
+.nav-burger:hover {
+  background: var(--panel);
+}
+
+.nav-burger:focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 2px;
+}
+
+.nav-burger__box {
+  display: block;
+  position: relative;
+  width: 20px;
+  height: 14px;
+}
+
+.nav-burger__box i {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition:
+    transform 0.26s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.18s ease;
+}
+
+.nav-burger__box i:nth-child(1) {
+  top: 0;
+}
+.nav-burger__box i:nth-child(2) {
+  top: 6px;
+}
+.nav-burger__box i:nth-child(3) {
+  top: 12px;
+}
+
+/*
+ * The bars fold into a cross. The drawer covers the bar on a phone, so this
+ * is mostly felt rather than watched — but the button keeps its meaning if
+ * the drawer is ever shown beside the bar on a wider screen.
+ */
+.nav-burger.is-open .nav-burger__box i:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+.nav-burger.is-open .nav-burger__box i:nth-child(2) {
+  opacity: 0;
+}
+.nav-burger.is-open .nav-burger__box i:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+/* ---------------------------------------------------------------- drawer */
+
+.nav-drawer {
+  display: none;
+}
+
+.nav-drawer__scrim {
+  position: fixed;
+  inset: 0;
+  background: rgb(var(--scrim-rgb) / 0.62);
+  backdrop-filter: blur(3px);
+  opacity: 0;
+  transition: opacity 0.26s ease;
+}
+
+.nav-drawer__panel {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: min(290px, 82vw);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 18px 14px calc(18px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  background: var(--bg-raise);
+  border-right: 1px solid var(--line);
+  box-shadow: 0 0 60px -10px rgb(var(--shadow-rgb) / 0.8);
+  transform: translateX(-100%);
+  transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+.nav-drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 6px 10px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.nav-drawer__title {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+.nav-drawer__close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-sm);
+  color: var(--muted);
+  background: var(--panel);
+  cursor: pointer;
+}
+
+.nav-drawer__close:hover {
+  color: var(--text);
+  background: var(--panel-strong);
+}
+
+.nav-drawer__close:focus-visible,
+.nav-drawer__item:focus-visible,
+.nav-drawer__club:focus-visible {
+  outline: 2px solid var(--accent-bright);
+  outline-offset: 2px;
+}
+
+.nav-drawer__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-drawer__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  /* 46px keeps every row at a comfortable thumb target */
+  min-height: 46px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-sm);
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  transition:
+    color 0.16s ease,
+    background 0.16s ease;
+}
+
+.nav-drawer__item:hover {
+  color: var(--text);
+  background: var(--panel);
+}
+
+.nav-drawer__item.is-active {
+  color: var(--text);
+  background: rgb(var(--accent-rgb) / 0.3);
+  box-shadow: inset 0 0 0 1px var(--line-bright);
+}
+
+.nav-drawer__item svg {
+  flex: 0 0 auto;
+}
+
+.nav-drawer__club {
+  margin-top: auto;
+  padding: 12px 12px 0;
+  font-size: 11.5px;
+  color: var(--faint);
+  text-decoration: none;
+  border-top: 1px solid var(--line);
+}
+
+.nav-drawer__club:hover {
+  color: var(--accent-bright);
+}
+
+/* ----------------------------------------------------------- below 680px */
+
+@media (max-width: 680px) {
+  .nav-burger {
+    display: block;
+  }
+
+  /* the drawer now carries the destinations, so the strip is redundant */
+  .topnav__rail {
+    display: none;
+  }
+
+  /* the brand keeps the bar from collapsing onto the burger */
+  .topnav__brand {
+    margin-right: auto;
+  }
+
+  .nav-drawer {
+    display: block;
+  }
+
+  /*
+   * Closed, it must be untouchable AND unfocusable. `visibility` does both
+   * and still animates, which `display` cannot do — the panel would jump
+   * instead of sliding.
+   */
+  .nav-drawer:not(.is-open) {
+    visibility: hidden;
+  }
+
+  .nav-drawer__scrim,
+  .nav-drawer__panel {
+    z-index: 60;
+  }
+
+  .nav-drawer.is-open .nav-drawer__scrim {
+    opacity: 1;
+  }
+
+  .nav-drawer.is-open .nav-drawer__panel {
+    transform: translateX(0);
+  }
+
+  /*
+   * Rows arrive just behind the panel so the list reads as settling into
+   * place rather than being already there. Only on the way in — on the way
+   * out they leave with the panel, because staggering an exit just makes
+   * dismissal feel slow.
+   */
+  .nav-drawer.is-open .nav-drawer__list li {
+    animation: drawer-row 0.34s cubic-bezier(0.32, 0.72, 0, 1) backwards;
+    animation-delay: calc(90ms + var(--i) * 32ms);
+  }
+}
+
+@keyframes drawer-row {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/*
+ * The page scrolls in `.view--scroll`, not on the body, so a body lock would
+ * do nothing. TopNav flags the root and the real scroller is frozen here.
+ *
+ * Nested inside the breakpoint on purpose. TopNav also drops the flag when
+ * the viewport grows past it, but that path is a `matchMedia` change event —
+ * one listener, and if it ever fails to fire the page is left permanently
+ * unscrollable with no visible drawer to explain why. Scoping the rule makes
+ * the lock physically unable to outlive the drawer: above 680px there is no
+ * declaration to strand.
+ */
+@media (max-width: 680px) {
+  [data-nav-open] .view--scroll {
+    overflow: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-burger__box i,
+  .nav-drawer__scrim,
+  .nav-drawer__panel {
+    transition: none;
+  }
+
+  .nav-drawer.is-open .nav-drawer__list li {
+    animation: none;
+  }
+}

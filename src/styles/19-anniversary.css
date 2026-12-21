@@ -63,14 +63,36 @@
 .anniv-stage {
   position: absolute;
   top: 0;
-  left: 0;
-  width: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  /*
+   * Sized by the hero's HEIGHT, not its width.
+   *
+   * Width-sized, the stage was a fixed 416px band whatever the panel did —
+   * and the panel is not fixed: Khmer sets taller leading, so the same hero
+   * grows 540px -> 710px and the photo left a 294px dead band under itself
+   * instead of 124px. The background visibly did not fit, and did not fit the
+   * SAME way in each language.
+   *
+   * `height: 100%` with `width: auto` and the picture's aspect ratio makes
+   * the stage fill whatever height the panel takes, in any language, while
+   * the box still holds the photo's exact proportions — which is what keeps
+   * the burst percentages on the bursts painted in the photograph.
+   */
+  height: 100%;
+  width: auto;
   aspect-ratio: 1532 / 672;
+  /*
+   * Only reachable on a panel wider than 2.28x its height. There the box
+   * stops matching the picture, so `cover` crops instead of stretching: the
+   * alignment drifts a little rather than the stadium going oval.
+   */
+  min-width: 100%;
   z-index: 1;
   pointer-events: none;
-  background: url('/brand/anniversary-night.jpg') 0 0 / 100% 100% no-repeat;
+  background: url('/brand/anniversary-night.jpg') 50% 50% / cover no-repeat;
   /* melts the bottom of the frame into the hero's own black */
-  mask-image: linear-gradient(to bottom, #000 72%, transparent);
+  mask-image: linear-gradient(to bottom, #000 82%, transparent);
 }
 
 /*
@@ -401,7 +423,16 @@
  * Khmer script, wrong for a Latin lockup that is tracked out on purpose.
  * These win on specificity.
  */
-[data-lang='km'] .anniv__num {
+/*
+ * The two layers INSIDE the numeral need this as much as the wrapper does —
+ * they are spans too, so `[data-lang='km'] span { line-height: 1.75 }` reached
+ * them even though the wrapper was pinned. That alone stretched the mark from
+ * 186px to 329px on the Khmer page and was most of why the panel changed
+ * shape, and with it how hard the photograph was zoomed, between languages.
+ */
+[data-lang='km'] .anniv__num,
+[data-lang='km'] .anniv__depth,
+[data-lang='km'] .anniv__face {
   letter-spacing: -0.045em !important;
   line-height: 0.9;
 }
@@ -421,17 +452,6 @@
 @media (max-width: 620px) {
   .hero--anniv {
     min-height: 0;
-  }
-
-  /*
-   * Phone-width, the picture at full width is a 150px letterbox — too small
-   * to find the stadium in. Widening the stage past the hero zooms into the
-   * middle of the frame WITHOUT breaking the burst alignment, because the
-   * bursts are positioned against the stage, not against the hero.
-   */
-  .anniv-stage {
-    width: 190%;
-    left: -45%;
   }
 
   /*
